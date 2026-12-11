@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>De una búsqueda en Google a una mesa | Caso de diseño de negocio de Michael Sepúlveda</title>
+<meta name="description" content="Un caso de diseño de negocio por iniciativa propia: dónde pierden los restaurantes independientes comensales que nunca llegan a ver, y un concepto de producto, un caso de negocio y una hoja de ruta para recuperarlos.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://michael-sepulveda.vercel.app/es/caso/">
+<meta property="og:title" content="De una búsqueda en Google a una mesa | Michael Sepúlveda">
+<meta property="og:description" content="Por qué los restaurantes independientes pierden mesas sin saber por qué, y un concepto de producto, un caso de negocio y un plan de 12 semanas para recuperarlas.">
+<link rel="alternate" hreflang="en" href="https://michael-sepulveda.vercel.app/case/">
+<link rel="alternate" hreflang="es" href="https://michael-sepulveda.vercel.app/es/caso/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #f6f7f4;
+    --ink: #1c2126;
+    --muted: #5b636b;
+    --rule: #d7dbd5;
+    --ledger: #2f5d50;
+    --ledger-soft: #e4ece7;
+    --tint: #eceeea;
+    --leak: #8a3b2e;
+    --sheet: #fdfdfb;
+    --sans: "Schibsted Grotesk", system-ui, sans-serif;
+    --serif: "Newsreader", Georgia, serif;
+    --measure: 40rem;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --paper: #15191c;
+      --ink: #e8ebe7;
+      --muted: #9aa39e;
+      --rule: #2c3337;
+      --ledger: #8cc2ae;
+      --ledger-soft: #1f2a27;
+      --tint: #23292c;
+      --leak: #e39a8b;
+      --sheet: #1b2023;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--paper); color: var(--ink);
+    font-family: var(--serif); font-size: 1.1875rem; line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--ink); text-underline-offset: 0.18em; text-decoration-thickness: 1px; text-decoration-color: var(--muted); }
+  a:hover { text-decoration-thickness: 2px; text-decoration-color: var(--ink); }
+  :focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 2px; }
+  .wrap { max-width: 64rem; margin: 0 auto; padding: 0 1.5rem; }
+
+  header.site {
+    display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; flex-wrap: wrap;
+    padding: 1.75rem 0 0; font-family: var(--sans); font-size: 0.95rem;
+  }
+  header.site a { color: var(--muted); text-decoration: none; display: inline-block; padding: 0.6rem 0; }
+  header.site a.name { color: var(--ink); font-weight: 700; }
+  header.site nav { display: flex; gap: 1.25rem; align-items: baseline; }
+  header.site .lang a { padding: 0.6rem 0.15rem; }
+  header.site .lang a[aria-current="page"] { color: var(--ink); font-weight: 700; }
+
+  .hero { padding: 4.5rem 0 3rem; }
+  .kind { font-family: var(--sans); font-size: 0.95rem; color: var(--muted); margin: 0 0 1rem; font-weight: 500; }
+  h1 {
+    font-family: var(--sans); font-weight: 800; font-size: clamp(2.3rem, 6vw, 4.3rem);
+    line-height: 1.03; letter-spacing: -0.025em; margin: 0 0 1.75rem; max-width: 14ch;
+  }
+  .lede { font-size: 1.3rem; line-height: 1.55; max-width: var(--measure); margin: 0 0 1.5rem; }
+  .note {
+    font-family: var(--sans); font-size: 0.95rem; color: var(--muted); max-width: var(--measure);
+    border-left: 3px solid var(--rule); padding-left: 0.9rem; margin: 0;
+  }
+
+  .insight {
+    border-top: 2px solid var(--ink); border-bottom: 1px solid var(--rule);
+    padding: 1.75rem 0; margin: 1rem 0 0;
+  }
+  .insight p {
+    font-family: var(--sans); font-weight: 700; font-size: clamp(1.4rem, 3vw, 2rem);
+    line-height: 1.2; letter-spacing: -0.015em; margin: 0; max-width: 30ch;
+  }
+
+  section { padding: 4.25rem 0 0; }
+  h2 { font-family: var(--sans); font-weight: 700; font-size: 1.75rem; letter-spacing: -0.01em; margin: 0 0 1rem; }
+  h3 { font-family: var(--sans); font-weight: 700; font-size: 1.1rem; margin: 1.75rem 0 0.5rem; }
+  section > p, .prose p { max-width: var(--measure); margin: 0 0 1rem; }
+  ul.points { max-width: var(--measure); padding-left: 1.2rem; margin: 0 0 1rem; }
+  ul.points li { margin-bottom: 0.5rem; }
+  .src { font-family: var(--sans); font-size: 0.85rem; color: var(--muted); }
+
+  /* Journey: a real sequence of stages */
+  .journey { list-style: none; margin: 1.5rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); border-top: 1px solid var(--rule); }
+  .journey li { padding: 1.1rem 1rem 1.25rem 0; border-right: 1px solid var(--rule); }
+  .journey li + li { padding-left: 1rem; }
+  .journey li:last-child { border-right: 0; }
+  .journey .stage { font-family: var(--sans); font-weight: 700; font-size: 1.05rem; margin: 0 0 0.35rem; }
+  .journey .stage span { color: var(--ledger); font-weight: 500; margin-right: 0.35rem; }
+  .journey p { margin: 0 0 0.6rem; font-size: 0.98rem; line-height: 1.45; }
+  .journey .data { font-family: var(--sans); font-size: 0.85rem; color: var(--muted); }
+  .journey .leak { font-family: var(--sans); font-size: 0.85rem; color: var(--leak); font-weight: 500; margin: 0.5rem 0 0; }
+  .journey .seen { font-family: var(--sans); font-size: 0.8rem; color: var(--muted); margin-top: 0.75rem; }
+
+  .vp {
+    border-left: 3px solid var(--ink);
+    padding: 1.25rem 1.5rem; max-width: 46rem; margin: 1.25rem 0 1.5rem; font-size: 1.15rem;
+  }
+  .vp p { margin: 0; }
+
+  table { border-collapse: collapse; width: 100%; max-width: 52rem; font-family: var(--sans); font-size: 0.95rem; margin: 0.75rem 0 1rem; }
+  th, td { text-align: left; vertical-align: top; padding: 0.65rem 0.9rem 0.65rem 0; border-bottom: 1px solid var(--rule); }
+  th { font-weight: 700; border-bottom: 2px solid var(--ink); }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .scroll { overflow-x: auto; }
+
+  .risks { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem; margin-top: 1.25rem; }
+  .risk { border-top: 2px solid var(--ink); padding-top: 0.9rem; }
+  .risk h3 { margin: 0 0 0.6rem; font-size: 1.05rem; line-height: 1.3; }
+  .risk dl { margin: 0; font-size: 0.98rem; line-height: 1.45; }
+  .risk dt { font-family: var(--sans); font-size: 0.8rem; font-weight: 700; color: var(--muted); margin-top: 0.6rem; }
+  .risk dd { margin: 0.1rem 0 0; }
+  .risk dd.kill { color: var(--leak); }
+
+  .roadmap { list-style: none; margin: 1.25rem 0 0; padding: 0; max-width: 52rem; }
+  .roadmap li { display: grid; grid-template-columns: 9rem 1fr; gap: 1.5rem; padding: 1rem 0; border-top: 1px solid var(--rule); }
+  .roadmap li:last-child { border-bottom: 1px solid var(--rule); }
+  .roadmap .when { font-family: var(--sans); font-weight: 700; font-size: 0.98rem; }
+  .roadmap .when span { display: block; font-weight: 400; color: var(--muted); font-size: 0.88rem; }
+  .roadmap p { margin: 0; }
+  .metric { font-family: var(--sans); font-size: 0.9rem; color: var(--muted); display: block; margin-top: 0.3rem; }
+
+  .end { padding: 4.5rem 0 2.5rem; }
+  .end p.big { font-family: var(--sans); font-weight: 800; font-size: clamp(1.6rem, 3.5vw, 2.4rem); letter-spacing: -0.02em; line-height: 1.15; margin: 0 0 1.25rem; max-width: 24ch; }
+  .end-sub { font-family: var(--sans); font-size: 1.1rem; margin: -0.5rem 0 1.25rem; }
+  .end ul a { display: inline-block; padding: 0.55rem 0; }
+  .end ul { list-style: none; margin: 0; padding: 0; font-family: var(--sans); font-size: 1.05rem; display: flex; flex-wrap: wrap; gap: 0.75rem 2rem; }
+  .sources { font-family: var(--sans); font-size: 0.85rem; color: var(--muted); padding: 2rem 0 3rem; border-top: 1px solid var(--rule); }
+  .sources ol { padding-left: 1.2rem; margin: 0.5rem 0 0; max-width: 52rem; }
+  .sources li { margin-bottom: 0.35rem; }
+  .sources a, .sheet-foot span a { display: inline-block; padding: 0.35rem 0; }
+
+  /* One-page summary: a ledger sheet */
+  .sheet {
+    background: var(--sheet); border: 1px solid var(--rule); border-top: 4px solid var(--ink);
+    padding: 2.5rem 2.75rem 2rem; margin: 2.5rem 0 0; font-family: var(--sans);
+  }
+  .sheet .kind { margin-bottom: 0.75rem; }
+  .sheet h1 { font-size: clamp(2.1rem, 5.2vw, 3.6rem); margin: 0 0 1rem; }
+  .sheet-head { display: grid; grid-template-columns: minmax(0, 1fr) 17.5rem; gap: 3rem; align-items: start; }
+  .claim, .sheet .claim { font-family: var(--serif); font-size: 1.25rem; line-height: 1.5; margin: 0; max-width: 36rem; }
+
+  .facts { margin: 1.75rem 0 0; display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--rule); }
+  .facts div { padding: 0.9rem 1rem 0 0; display: flex; flex-direction: column; }
+  .facts div + div { border-left: 1px solid var(--rule); padding-left: 1rem; }
+  .facts dd.v { order: -1; margin: 0 0 0.2rem; font-weight: 800; font-size: 1.9rem; letter-spacing: -0.02em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .facts dd.v.neg { color: var(--leak); }
+  .facts dd.v.pos { color: var(--ledger); }
+  .facts dt { font-weight: 700; font-size: 0.92rem; }
+  .facts dd.n { margin: 0; font-size: 0.85rem; color: var(--muted); line-height: 1.35; }
+
+  /* The product as the cover: the Monday report on a phone */
+  .phone { margin: 0; justify-self: end; width: 17.5rem; }
+  .screen { border: 2px solid var(--ink); border-radius: 2rem; padding: 1.4rem 1.15rem 1.2rem; background: var(--paper); font-family: var(--sans); }
+  .screen .app { display: flex; justify-content: space-between; font-size: 0.78rem; color: var(--muted); margin: 0 0 1rem; }
+  .screen .head { font-weight: 800; font-size: 1.45rem; line-height: 1.1; letter-spacing: -0.02em; margin: 0 0 0.3rem; }
+  .screen .cash { font-size: 0.9rem; margin: 0 0 1rem; }
+  .screen .lbl { font-size: 0.75rem; color: var(--muted); margin: 0 0 0.3rem; }
+  .screen .cause { font-weight: 700; color: var(--leak); font-size: 1rem; margin: 0 0 0.4rem; }
+  .screen ul { list-style: none; margin: 0 0 1rem; padding: 0; font-size: 0.82rem; }
+  .screen li { display: flex; justify-content: space-between; gap: 0.5rem; padding: 0.28rem 0; border-top: 1px solid var(--rule); }
+  .screen li b { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .screen li b.dn { color: var(--leak); }
+  .screen li b.eq { color: var(--muted); font-weight: 500; }
+  .screen .act { font-size: 0.92rem; line-height: 1.4; margin: 0 0 0.75rem; }
+  .screen .btns { display: flex; gap: 0.5rem; margin: 0 0 1rem; }
+  .screen .btns span { flex: 1; text-align: center; font-size: 0.8rem; font-weight: 700; padding: 0.5rem 0.3rem; border: 1.5px solid var(--ink); border-radius: 999px; }
+  .screen .btns span.primary { background: var(--ink); color: var(--paper); }
+  .screen .last { font-size: 0.82rem; margin: 0; padding-top: 0.6rem; border-top: 1px solid var(--rule); }
+  .screen .last b { color: var(--ledger); }
+  .phone figcaption { font-size: 0.8rem; color: var(--muted); margin-top: 0.5rem; text-align: center; }
+
+  /* Testimonial */
+  .quote { margin: 1.75rem 0; padding: 0 0 0 1.25rem; border-left: 3px solid var(--ink); max-width: 40rem; }
+  .quote p { font-family: var(--serif); font-size: 1.2rem; line-height: 1.5; margin: 0 0 0.5rem; }
+  .quote footer { font-family: var(--sans); font-size: 0.88rem; color: var(--muted); }
+  .sheet .quote { margin: 2rem 0 0; }
+  .sheet .quote p { font-size: 1.1rem; }
+
+  .sheet h2 { font-size: 1rem; font-weight: 700; letter-spacing: 0; margin: 0 0 0.9rem; }
+  .blk { border-top: 1px solid var(--rule); padding-top: 1.25rem; margin-top: 2rem; }
+  .sheet p { margin: 0 0 0.75rem; font-size: 1rem; line-height: 1.5; }
+  .small, .sheet .small { font-size: 0.88rem; color: var(--muted); line-height: 1.45; }
+
+  /* The flow of diners: continuous where it holds, broken where it leaks */
+  .flow { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 0 0.35rem; }
+  .flow li { position: relative; padding-top: 1.35rem; }
+  .flow li::before {
+    content: ""; position: absolute; top: 0; left: 0; right: 0; height: 8px; background: var(--ledger);
+    transform-origin: left center;
+  }
+  .flow li.leak::before { background: repeating-linear-gradient(90deg, var(--leak) 0 14px, transparent 14px 22px); }
+  .flow li.ok::before { height: 12px; top: -2px; }
+  .flow .st { display: block; font-weight: 700; font-size: 1.02rem; }
+  .flow .st span { color: var(--muted); font-weight: 500; margin-right: 0.3rem; }
+  .flow .sig { display: block; font-size: 0.86rem; color: var(--muted); line-height: 1.35; margin-top: 0.2rem; }
+  .flow li.leak .sig { color: var(--leak); font-weight: 500; }
+  .flow li.ok .sig { color: var(--ledger); font-weight: 500; }
+  .flow-key { margin-top: 1rem !important; }
+
+  .split { display: grid; grid-template-columns: 1.1fr 1fr; gap: 0 3rem; }
+
+  /* Diagnosis matrix */
+  table.diag { width: 100%; max-width: none; font-size: 0.9rem; margin: 0.25rem 0 0.75rem; table-layout: fixed; }
+  table.diag th, table.diag td { padding: 0.5rem 0.4rem; text-align: center; border-bottom: 1px solid var(--rule); }
+  table.diag thead th { border-bottom: 2px solid var(--ink); font-size: 0.88rem; }
+  table.diag tbody th { text-align: left; font-weight: 500; width: 38%; padding-left: 0; }
+  table.diag .here { background: var(--tint); }
+  table.diag td { font-size: 1.15rem; font-weight: 700; line-height: 1; }
+  table.diag td.dn { color: var(--leak); }
+  table.diag td.eq { color: var(--muted); font-weight: 500; }
+  .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  /* Business models */
+  .model { padding: 0.9rem 0 0.9rem 1rem; border-left: 3px solid var(--rule); margin-bottom: 1rem; }
+  .model.thesis { border-left-color: var(--ink); }
+  .model .role { font-weight: 700; font-size: 0.95rem; margin-bottom: 0.35rem; }
+  .model .fig { font-weight: 800; font-size: 2rem; letter-spacing: -0.02em; line-height: 1.1; margin: 0 0 0.3rem; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .model p { font-size: 0.93rem; line-height: 1.45; }
+  .bars { list-style: none; margin: 0.4rem 0 0; padding: 0; font-size: 0.85rem; }
+  .bars li { display: grid; grid-template-columns: 5.5rem 1fr 3.6rem; gap: 0.6rem; align-items: center; padding: 0.22rem 0; }
+  .bars .bar { height: 10px; background: var(--rule); }
+  .bars .bar i { display: block; height: 100%; background: var(--ink); }
+  .bars .amt { text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; }
+
+  /* 12-week plan as a Gantt */
+  .gantt { list-style: none; margin: 0; padding: 0; font-size: 0.9rem; }
+  .gantt li { display: grid; grid-template-columns: 15rem 1fr; gap: 1rem; align-items: center; padding: 0.3rem 0; }
+  .gantt .lbl { font-weight: 700; }
+  .gantt .lbl span { display: inline; margin-left: 0.4rem; font-weight: 400; color: var(--muted); font-size: 0.85rem; }
+  .gantt .track { display: grid; grid-template-columns: repeat(12, 1fr); height: 14px; background: repeating-linear-gradient(90deg, transparent 0 calc(100%/12 - 1px), var(--rule) calc(100%/12 - 1px) calc(100%/12)); }
+  .gantt .ph { background: var(--muted); }
+  .gantt .ph.dec { background: var(--ink); }
+  .gantt .axis { padding-top: 0.1rem; }
+  .gantt .ticks { display: grid; grid-template-columns: repeat(12, 1fr); font-size: 0.82rem; color: var(--muted); }
+  .gantt .ticks span:nth-child(1) { grid-column: 1 / 4; }
+  .gantt .ticks span:nth-child(2) { grid-column: 4 / 7; text-align: right; }
+  .gantt .ticks span:last-child { grid-column: 7 / 13; text-align: right; white-space: nowrap; }
+  .gates { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.25rem; font-size: 0.88rem; line-height: 1.4; }
+  .gates li { border-top: 2px solid var(--ink); padding-top: 0.5rem; }
+  .gates b { display: block; color: var(--muted); font-weight: 500; margin-bottom: 0.1rem; }
+  .gates .gn { display: block; font-weight: 800; font-size: 1.5rem; letter-spacing: -0.02em; line-height: 1.15; color: var(--ink); }
+  .gates-h { margin: 1.25rem 0 0 !important; font-weight: 700; font-size: 0.95rem !important; }
+
+  .sheet-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0.75rem 2rem; border-top: 2px solid var(--ink); margin-top: 2rem; padding-top: 1rem; font-size: 0.95rem; }
+  .sheet-foot .go { font-weight: 700; font-size: 1.05rem; display: inline-block; padding: 0.5rem 0; }
+  .sheet-foot .go::after { content: " \2193"; }
+
+  .full-intro { padding: 4.5rem 0 1rem; }
+
+  /* Folding panels: open on desktop, folded on phones with the conclusion in the summary */
+  .fold > summary { list-style: none; cursor: default; }
+  .fold > summary::-webkit-details-marker { display: none; }
+  .fold .sum { display: none; }
+  .rec { margin-top: 1.75rem; }
+  .rec.first { margin: 0 0 1.5rem; }
+  .ficha { margin: 1.5rem 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 0 1.25rem; font-family: var(--sans); font-size: 0.88rem; border-top: 2px solid var(--ink); max-width: 64rem; }
+  .ficha div { padding-top: 0.6rem; }
+  .ficha dt { color: var(--muted); }
+  .ficha dd { margin: 0.15rem 0 0; font-weight: 500; line-height: 1.35; }
+  @media screen and (max-width: 860px) { .ficha { grid-template-columns: 1fr 1fr; gap: 0.25rem 1.25rem; } }
+  .toc { font-family: var(--sans); font-size: 0.95rem; margin: 1.5rem 0 0; }
+  .toc p { margin: 0 0 0.35rem; color: var(--muted); }
+  .toc ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0 1.5rem; }
+  .toc a { display: inline-block; padding: 0.5rem 0; font-weight: 500; }
+  section h2[id], .full-intro { scroll-margin-top: 1rem; }
+  a.src { color: var(--muted); text-decoration: none; }
+  a.src:hover { color: var(--ledger); text-decoration: underline; }
+  .sources h2 { font-size: 0.95rem; margin: 0; }
+  .sources li:target { color: var(--ink); }
+
+  /* Revenue tree: every branch measured or named as a gap */
+  .tree { margin: 1.5rem 0 1rem; font-family: var(--sans); font-size: 0.95rem; max-width: 46rem; }
+  .tree ul { list-style: none; margin: 0; padding: 0 0 0 1.9rem; }
+  .tree > ul { padding-left: 0; }
+  .tree li { position: relative; padding: 0.3rem 0; }
+  .tree ul ul > li::before { content: ""; position: absolute; left: -1.15rem; top: 0; bottom: 0; border-left: 1px solid var(--muted); }
+  .tree ul ul > li:last-child::before { bottom: auto; height: 1.3rem; }
+  .tree ul ul > li::after { content: ""; position: absolute; left: -1.15rem; top: 1.3rem; width: 1rem; border-top: 1px solid var(--muted); }
+  .node { display: inline-flex; flex-wrap: wrap; gap: 0.15rem 0.75rem; align-items: baseline; border: 1px solid var(--rule); background: var(--sheet); padding: 0.4rem 0.75rem; }
+  .node.root { border: 2px solid var(--ink); }
+  .node b { font-weight: 700; }
+  .node .r { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .node .r.leak { color: var(--leak); }
+  .node .r.ok { color: var(--ledger); }
+  .node .r.gap { color: var(--muted); font-weight: 500; }
+  /* Margin notes: key figure plus source beside the argument */
+  .mn { display: block; font-family: var(--sans); font-size: 0.88rem; line-height: 1.4; color: var(--muted); border-left: 3px solid var(--ink); padding: 0.1rem 0 0.1rem 0.9rem; margin: 0 0 1.25rem; max-width: 40rem; }
+  .mn .fig { display: block; color: var(--ink); font-weight: 800; font-size: 1.6rem; letter-spacing: -0.02em; line-height: 1.15; margin-bottom: 0.15rem; }
+  @media (min-width: 1000px) {
+    .with-margin .mn { float: right; clear: right; width: 13.5rem; margin: 0.35rem 0 1.5rem 2.5rem; }
+    .with-margin .scroll, .with-margin .tree, .with-margin .vp { max-width: 40rem; }
+  }
+  /* Annotations on charts */
+  .anno { font-family: var(--sans); font-size: 0.85rem; color: var(--muted); margin-left: 0.75rem; white-space: nowrap; }
+  .anno::before { content: ""; display: inline-block; width: 1.5rem; border-top: 2px dotted var(--muted); vertical-align: middle; margin-right: 0.4rem; }
+  @media screen and (max-width: 760px) { .anno { display: block; margin: 0.25rem 0 0 0.25rem; white-space: normal; } }
+  /* Service blueprint */
+  table.bp { max-width: none; font-size: 0.88rem; line-height: 1.4; margin-top: 1.25rem; }
+  table.bp caption { caption-side: bottom; text-align: left; font-size: 0.85rem; color: var(--muted); padding-top: 0.75rem; }
+  table.bp th, table.bp td { padding: 0.7rem 0.9rem 0.7rem 0; }
+  table.bp thead th { font-size: 0.85rem; }
+  table.bp tbody th { width: 9.5rem; font-weight: 700; border-bottom: 1px solid var(--rule); }
+  table.bp tbody th span { display: block; font-weight: 400; color: var(--muted); font-size: 0.8rem; margin-top: 0.15rem; }
+  table.bp .back { border-left: 2px dashed var(--muted); padding-left: 0.9rem; }
+  table.bp tr.core th, table.bp tr.core td { background: var(--tint); }
+  table.bp tr.core th { padding-left: 0.6rem; }
+  @media screen and (max-width: 760px) {
+    table.bp, table.bp tbody, table.bp tr, table.bp th, table.bp td, table.bp caption { display: block; width: auto; }
+    table.bp caption { padding: 0 0 0.75rem; }
+    table.bp thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+    table.bp tr { border-top: 2px solid var(--ink); padding: 0.4rem 0 0.6rem; }
+    table.bp tr.core { background: var(--tint); padding-left: 0.6rem; padding-right: 0.6rem; }
+    table.bp tr.core th, table.bp tr.core td { background: none; }
+    table.bp tbody th { width: auto; padding: 0.4rem 0; border: 0; font-size: 1rem; }
+    table.bp td { border: 0; padding: 0.35rem 0; }
+    table.bp td::before { content: attr(data-label); display: block; font-size: 0.78rem; color: var(--muted); }
+    table.bp td.back { border-left: 0; border-top: 2px dashed var(--muted); padding-left: 0; margin-top: 0.35rem; padding-top: 0.5rem; }
+  }
+  .tree-note { font-family: var(--sans); font-size: 0.9rem; color: var(--muted); max-width: var(--measure); }
+  .full-intro h2 { font-size: 2.2rem; letter-spacing: -0.02em; }
+  h2 .num { color: var(--muted); font-weight: 500; margin-right: 0.6rem; font-variant-numeric: tabular-nums; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .flow li::before { transform: scaleX(0); animation: draw 0.55s cubic-bezier(.2,.7,.2,1) forwards; }
+    .flow li:nth-child(2)::before { animation-delay: 0.12s; }
+    .flow li:nth-child(3)::before { animation-delay: 0.24s; }
+    .flow li:nth-child(4)::before { animation-delay: 0.36s; }
+    .flow li:nth-child(5)::before { animation-delay: 0.48s; }
+    @keyframes draw { to { transform: scaleX(1); } }
+  }
+
+  @media screen and (max-width: 860px) {
+    .journey { grid-template-columns: 1fr; }
+    .journey li, .journey li + li { padding: 1rem 0; border-right: 0; border-bottom: 1px solid var(--rule); }
+    .risks { grid-template-columns: 1fr; }
+    .sheet-head, .split { grid-template-columns: 1fr; }
+    .sheet-head { gap: 2rem; }
+    .phone { justify-self: center; width: 100%; max-width: 18rem; }
+    .gates { grid-template-columns: 1fr 1fr; gap: 0.75rem 1.25rem; }
+  }
+  @media screen and (max-width: 760px) {
+    body { font-size: 1.0625rem; }
+    .wrap { padding: 0 1rem; }
+    .lede { font-size: 1.15rem; }
+    section { padding-top: 3rem; }
+    .roadmap li { grid-template-columns: 1fr; gap: 0.35rem; }
+    .sheet { padding: 1.5rem 1.1rem 1.25rem; margin-top: 1.5rem; }
+    .claim, .sheet .claim { font-size: 1.1rem; }
+    .flow { grid-template-columns: 1fr; gap: 0; }
+    .flow li { padding: 0.55rem 0 0.55rem 1.4rem; }
+    .flow li::before { top: 0; bottom: 0; left: 0; right: auto; width: 8px; height: auto; transform-origin: center top; }
+    .flow li.leak::before { background: repeating-linear-gradient(180deg, var(--leak) 0 10px, transparent 10px 16px); }
+    .flow li.ok::before { width: 12px; left: -2px; top: 0; height: auto; }
+    .flow .sig { display: inline; margin-left: 0.4rem; }
+    .gantt li { grid-template-columns: 1fr; gap: 0.3rem; padding: 0.45rem 0; }
+    .gantt .lbl span { display: block; margin-left: 0; }
+    .gates { grid-template-columns: 1fr; }
+    .tree ul { padding-left: 1.4rem; }
+    .tree ul ul > li::before, .tree ul ul > li::after { left: -0.85rem; }
+    .tree ul ul > li::after { width: 0.75rem; }
+    .full-intro { padding-top: 3rem; }
+    .fold > summary { cursor: pointer; display: grid; grid-template-columns: 1fr auto; column-gap: 1rem; align-items: center; min-height: 44px; padding: 0.2rem 0; }
+    .fold > summary h2 { margin: 0 0 0.2rem; grid-column: 1; }
+    .fold .sum { display: block; grid-column: 1; font-size: 0.95rem; line-height: 1.4; }
+    .fold > summary::after {
+      content: ""; grid-column: 2; grid-row: 1 / span 2; width: 18px; height: 18px;
+      background:
+        linear-gradient(var(--ink), var(--ink)) center / 18px 2px no-repeat,
+        linear-gradient(var(--ink), var(--ink)) center / 2px 18px no-repeat;
+    }
+    .fold[open] > summary::after { background: linear-gradient(var(--ink), var(--ink)) center / 18px 2px no-repeat; }
+    .fold[open] > summary { margin-bottom: 0.9rem; }
+    .full-intro h2 { font-size: 1.8rem; }
+  }
+  @media screen and (max-width: 760px) and (prefers-reduced-motion: no-preference) {
+    .flow li::before { transform: scaleY(0); animation-name: drawv; }
+    @keyframes drawv { to { transform: scaleY(1); } }
+  }
+
+  @media print {
+    @page { size: A4; margin: 12mm; }
+    .sheet { zoom: 0.58; }
+    .sheet, .sheet *, .sheet *::before { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .sheet .quote, .phone figcaption { display: none; }
+    .sheet-foot .go { display: none; }
+    .flow-key, .model .small, .fold .sum { display: none; }
+    .toc { display: none; }
+    body { background: #fff; }
+    header.site { display: none; }
+    .sheet { border: 0; margin: 0; padding: 0; break-after: page; }
+    .flow li::before { animation: none; transform: none; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="site">
+  <a class="name" href="/es/">Michael Sepúlveda</a>
+  <nav>
+    <span class="lang"><a href="/case/" lang="en">EN</a> · <a href="/es/caso/" lang="es" aria-current="page">ES</a></span>
+    <a href="/es/">Volver al perfil</a>
+  </nav>
+</header>
+
+<main>
+
+<article class="sheet" aria-labelledby="title">
+
+  <div class="sheet-head">
+    <div>
+      <p class="kind">Caso de diseño de negocio, en una página</p>
+      <h1 id="title">De una búsqueda en Google a una mesa</h1>
+      <p class="claim"><strong>¿Por qué los restaurantes independientes pierden mesas sin saber por qué?</strong> Porque los datos que lo explican están repartidos entre Google y la caja, y nadie los cruza. Capture lo hace cada lunes, sin añadir ni una tarea a la sala.</p>
+      <dl class="facts" aria-label="Trabajo de campo en un restaurante de Barcelona">
+        <div><dt>Mesas</dt><dd class="v neg">−20%</dd><dd class="n">frente a los mismos meses de tres años</dd></div>
+        <div><dt>Gasto por ticket</dt><dd class="v pos">+7%</dd><dd class="n">sin cambios en los precios de la carta</dd></div>
+        <div><dt>Tareas añadidas</dt><dd class="v">0</dd><dd class="n">para el personal de sala, por diseño</dd></div>
+      </dl>
+    </div>
+    <figure class="phone" aria-label="Maqueta del informe del lunes">
+      <div class="screen">
+        <p class="app"><span>Capture, en tu app de caja</span><span>Lun, 3 nov</span></p>
+        <p class="head">12 mesas por debajo de tu semana habitual</p>
+        <p class="cash">Unos 500 € en ventas.</p>
+        <p class="lbl">Por qué</p>
+        <p class="cause">Menos gente te vio en Google</p>
+        <ul>
+          <li><span>Búsquedas en la zona</span><b class="eq">estables</b></li>
+          <li><span>Impresiones de tu ficha</span><b class="dn">−9%</b></li>
+          <li><span>Mesas por acción en la ficha</span><b class="eq">estables</b></li>
+        </ul>
+        <p class="lbl">Esta semana</p>
+        <p class="act">Sube 10 fotos recientes y responde las 6 reseñas pendientes.</p>
+        <p class="btns" aria-hidden="true"><span class="primary">Lo hago</span><span>Ver otra</span></p>
+        <p class="last">La semana pasada corregiste tu horario. <b>Impresiones +4%.</b></p>
+      </div>
+      <figcaption>Maqueta del informe con cifras ilustrativas.</figcaption>
+    </figure>
+  </div>
+
+  <div class="blk">
+    <h2>Dónde se pierden los comensales</h2>
+    <ol class="flow">
+      <li class="leak"><span class="st"><span>1</span>Búsqueda</span><span class="sig">17% menos impresiones de la ficha</span></li>
+      <li><span class="st"><span>2</span>Ficha</span><span class="sig">Visitas, reseñas</span></li>
+      <li><span class="st"><span>3</span>Acción</span><span class="sig">Llamadas, cómo llegar, clics para reservar</span></li>
+      <li class="leak"><span class="st"><span>4</span>Mesa</span><span class="sig">20% menos mesas</span></li>
+      <li class="ok"><span class="st"><span>5</span>Gasto</span><span class="sig">Gasto por ticket +7%</span></li>
+    </ol>
+    <p class="small flow-key">El verde continuo es donde los comensales siguen llegando. El rojo discontinuo es donde el trabajo de campo encontró la fuga. Las herramientas de caja y de reservas solo cubren las dos últimas etapas.</p>
+  </div>
+
+  <div class="split">
+    <details class="blk fold" open>
+      <summary><h2>Qué hace Capture</h2><span class="sum">Un informe cada lunes que dice por qué cayeron las mesas y propone una acción.</span></summary>
+      <p>Un informe de una página cada lunes, construido con la ficha de Google del restaurante y su caja. Sigue las mesas semanales, identifica la causa de una mala semana a partir de tres señales y recomienda una acción. Todo dueño empieza con un análisis gratuito de fugas de sus últimos 12 meses.</p>
+      <table class="diag">
+        <caption class="vh">Cómo distingue Capture las tres causas</caption>
+        <thead><tr><th scope="col"><span class="vh">Señal</span></th><th scope="col">Mercado</th><th scope="col" class="here">Visibilidad</th><th scope="col">Conversión</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Búsquedas en la zona</th><td class="dn">↓<span class="vh"> baja</span></td><td class="eq here">=<span class="vh"> estable</span></td><td class="eq">=<span class="vh"> estable</span></td></tr>
+          <tr><th scope="row">Impresiones de la ficha</th><td class="dn">↓<span class="vh"> baja</span></td><td class="dn here">↓<span class="vh"> baja</span></td><td class="eq">=<span class="vh"> estable</span></td></tr>
+          <tr><th scope="row">Mesas</th><td class="dn">↓<span class="vh"> baja</span></td><td class="dn here">↓<span class="vh"> baja</span></td><td class="dn">↓<span class="vh"> baja</span></td></tr>
+        </tbody>
+      </table>
+      <p class="small">El trabajo de campo apunta a la visibilidad. Los datos de búsquedas en la zona de Google Trends son la comprobación que descarta un mercado que se encoge.</p>
+    </details>
+
+    <details class="blk fold" open>
+      <summary><h2>Quién paga</h2><span class="sum">Integrado en un proveedor de caja o de pagos, con la venta directa como suelo.</span></summary>
+      <div class="model thesis">
+        <p class="role">La tesis: integrado en un proveedor de pagos, de caja o de reservas</p>
+        <p class="fig">1,4 puntos</p>
+        <p>de bajas anuales de comercios es todo lo que una capa gratuita tiene que evitar para pagarse sola, con 1 € al mes de coste de servicio y 70 € de ingresos del partner por comercio (ilustrativo).</p>
+        <p class="small">Precedente: en 2026 American Express acordó comprar TheFork y sus 50.000 restaurantes.</p>
+      </div>
+      <div class="model">
+        <p class="role">El suelo: venta directa, con 59 € al mes como precio a probar</p>
+        <p>Unos 277.000 € al año con el 3% de los restaurantes independientes de Cataluña, y solo es viable con pocas bajas. Coste máximo de captación para un LTV/CAC de 3:</p>
+        <ul class="bars">
+          <li><span>2% de bajas</span><span class="bar"><i style="width:100%"></i></span><span class="amt">790 €</span></li>
+          <li><span>4% de bajas</span><span class="bar"><i style="width:49%"></i></span><span class="amt">390 €</span></li>
+          <li><span>6% de bajas</span><span class="bar"><i style="width:33%"></i></span><span class="amt">260 €</span></li>
+        </ul>
+      </div>
+    </details>
+  </div>
+
+  <details class="blk fold" open>
+    <summary><h2>12 semanas hasta una decisión</h2><span class="sum">Cuatro resultados que demostrar, o parar: valor, usabilidad, viabilidad técnica y viabilidad económica.</span></summary>
+    <ol class="gantt">
+      <li><span class="lbl">Descubrir<span>10 entrevistas con dueños</span></span><span class="track"><span class="ph" style="grid-column:1/3"></span></span></li>
+      <li><span class="lbl">Piloto concierge<span>3 restaurantes</span></span><span class="track"><span class="ph" style="grid-column:3/7"></span></span></li>
+      <li><span class="lbl">Construir el MVP<span>automatizar los datos</span></span><span class="track"><span class="ph" style="grid-column:7/13"></span></span></li>
+      <li><span class="lbl">Decidir<span>seguir o parar</span></span><span class="track"><span class="ph dec" style="grid-column:12/13"></span></span></li>
+      <li class="axis" aria-hidden="true"><span></span><span class="ticks"><span>Semana 1</span><span>Semana 6</span><span>Semana 12</span></span></li>
+    </ol>
+    <p class="gates-h">Resultados que demostrar. Por debajo de cualquiera de ellos, paramos.</p>
+    <ul class="gates">
+      <li><b>Valor</b><span class="gn">2 de 3</span>dueños del piloto actúan sobre una recomendación</li>
+      <li><b>Usabilidad</b><span class="gn">4 de 5</span>dueños dicen la causa y la acción en dos minutos</li>
+      <li><b>Viabilidad técnica</b><span class="gn">2 locales</span>muestran una relación estable entre los datos de Google y los de caja</li>
+      <li><b>Viabilidad económica</b><span class="gn">3 de 10</span>dueños sitúan 59 € dentro de su rango de precio, o un partner ve un valor superior a su coste</li>
+    </ul>
+  </details>
+
+  <blockquote class="quote">
+    <p>“En un negocio tradicional lo que más importa es el flujo de caja y, como nunca se detiene, muchas veces no lo entendemos de verdad. Un trabajo así es como empezamos a medirlo y a ver su tamaño real.”</p>
+    <footer>Dirección del restaurante del trabajo de campo, anonimizado</footer>
+  </blockquote>
+
+  <div class="sheet-foot">
+    <a class="go" href="#full">Lee el caso completo, unos 15 minutos</a>
+    <span>Michael Sepúlveda, <a href="mailto:msepulvedac1@gmail.com">msepulvedac1@gmail.com</a></span>
+  </div>
+</article>
+<script>
+(function () {
+  var mq = window.matchMedia('(max-width: 760px)');
+  var folds = document.querySelectorAll('.fold');
+  function sync() {
+    folds.forEach(function (d) {
+      d.open = !mq.matches;
+      d.querySelector('summary').tabIndex = mq.matches ? 0 : -1;
+    });
+  }
+  folds.forEach(function (d) {
+    d.querySelector('summary').addEventListener('click', function (e) { if (!mq.matches) e.preventDefault(); });
+  });
+  sync();
+  if (mq.addEventListener) mq.addEventListener('change', sync); else mq.addListener(sync);
+  window.addEventListener('beforeprint', function () { folds.forEach(function (d) { d.open = true; }); });
+  window.addEventListener('afterprint', sync);
+})();
+</script>
+
+<div class="full-intro" id="full">
+  <h2>El caso completo</h2>
+  <div class="vp rec first"><p><strong>Recomendación.</strong> Probar Capture como una capa dentro de un proveedor de caja o de pagos, no como una suscripción independiente. Dedicar 12 semanas a eliminar cuatro riesgos antes de construir nada (valor, usabilidad, viabilidad técnica y viabilidad económica), y parar en la primera puerta que falle.</p></div>
+  <p class="lede">Los restaurantes independientes saben lo que vendieron y, a veces, lo que se reservó. No ven lo que pasó antes: cuánta gente los encontró, miró y se fue a otro sitio. Cuando la facturación cae, no saben si el mercado se ha encogido, si se han vuelto más difíciles de encontrar o si han dejado de convertir el interés en mesas. Este caso convierte eso en un concepto de producto, un caso de negocio y un plan para probarlo.</p>
+  <dl class="ficha">
+    <div><dt>Caso</dt><dd>Por iniciativa propia, a partir de trabajo de campo</dd></div>
+    <div><dt>Mi papel</dt><dd>Investigación, diseño de negocio y de servicio, precio</dd></div>
+    <div><dt>Trabajo de campo</dt><dd>4 meses en un restaurante de Barcelona, anonimizado</dd></div>
+    <div><dt>Datos</dt><dd>Tickets de caja, reservas y Google Business Profile</dd></div>
+    <div><dt>Evidencia</dt><dd>13 fuentes públicas, listadas al final</dd></div>
+  </dl>
+  <p class="note">Los datos de caja cubren seis meses frente a los mismos meses de tres años. Cómo se usó la IA, y dónde no, se explica en la última sección.</p>
+  <nav class="toc" aria-label="Secciones del caso completo">
+    <p>Unos 15 minutos de lectura. Ve a una sección:</p>
+    <ul>
+      <li><a href="#evidence-h">Evidencia</a></li>
+      <li><a href="#who-h">De quién es el problema</a></li>
+      <li><a href="#concept-h">El concepto</a></li>
+      <li><a href="#service-h">El servicio</a></li>
+      <li><a href="#case-h">Caso de negocio</a></li>
+      <li><a href="#risks-h">Riesgos</a></li>
+      <li><a href="#roadmap-h">Hoja de ruta</a></li>
+      <li><a href="#limits-h">Límites</a></li>
+      <li><a href="#built-h">Cómo lo hice</a></li>
+    </ul>
+  </nav>
+</div>
+
+<section class="with-margin" aria-labelledby="evidence-h">
+  <h2 id="evidence-h"><span class="num">1</span>Lo que encontré sobre el terreno</h2>
+  <aside class="mn"><span class="fig">−17%</span>impresiones de la ficha de Google en doce meses. Google guarda unos 18 meses de datos <a class="src" href="#src-1">[1]</a>.</aside>
+  <p>La facturación del restaurante caía y nadie sabía decir por qué. Crucé los tickets de caja, los datos de reservas y Google Business Profile.</p>
+  <blockquote class="quote">
+    <p>“Sabemos que hemos bajado, y sabemos cómo va todo. Pero en un negocio tradicional lo que más importa es el flujo de caja y, como nunca se detiene, muchas veces no lo entendemos de verdad. Un trabajo así es como empezamos a medirlo y a ver su tamaño real.”</p>
+    <footer>Dirección del restaurante del trabajo de campo, anonimizado</footer>
+  </blockquote>
+  <ul class="points">
+    <li><strong>Era volumen.</strong> Frente a los mismos meses de años anteriores había un 20% menos de mesas, mientras el gasto por ticket subía un 7% sin cambios en los precios de la carta. Sin el número de comensales (siguiente punto), no puedo saber si cada comensal gastó más o si simplemente las mesas eran más grandes.</li>
+    <li><strong>Una métrica había desaparecido sin que nadie lo notara.</strong> El número de comensales dejó de registrarse tras un cambio de proceso, y nadie se dio cuenta.</li>
+    <li><strong>La solución no podía costar tiempo de sala.</strong> La dirección rechazaba todo lo que pidiera al personal registrar más cosas, como comensales o reservas que no se presentan. Solo los tickets de caja eran fiables.</li>
+    <li><strong>La fuga empezaba antes.</strong> Las impresiones de la ficha de Google cayeron un 17% en doce meses: menos gente veía el restaurante en las búsquedas locales, antes de que ningún comensal llegara a la puerta. Google guarda unos 18 meses de datos de la ficha, así que esta comparación no puede remontarse tres años como los datos de caja <a class="src" href="#src-1">[1]</a>.</li>
+  </ul>
+  <p>El patrón no es exclusivo de un local. En el primer semestre de 2025, el 74% de las visitas a restaurantes en España se reservó con antelación, dos tercios de esas reservas se hicieron online y Google gestionó el 37% de las reservas digitales, un 27% más que el año anterior, según datos de CoverManager sobre 14 millones de reservas <a class="src" href="#src-2">[2]</a>. En una encuesta de TheFork, el 24% de los dueños que habían cerrado un restaurante lo atribuía a la falta de comensales <a class="src" href="#src-3">[3]</a>. Las herramientas de reservas empiezan a contar en la reserva. Todo lo anterior es invisible para el dueño.</p>
+  <h3>Descomponer la caída</h3>
+  <p>La facturación es mesas por gasto por ticket. Las mesas dependen de cuánta gente busca, cuántos de ellos ven el restaurante y cuántos de esos entran. Cada rama está medida o señalada como un hueco.</p>
+  <div class="tree" role="group" aria-label="Árbol de facturación del restaurante">
+    <ul>
+      <li><span class="node root"><b>Facturación</b><span class="r leak">cae</span></span>
+        <ul>
+          <li><span class="node"><b>Mesas</b><span class="r leak">−20%</span></span>
+            <ul>
+              <li><span class="node"><b>Mercado</b>búsquedas en la zona<span class="r gap">aún sin medir</span></span><span class="anno">la comprobación que falta</span></li>
+              <li><span class="node"><b>Visibilidad</b>impresiones de la ficha<span class="r leak">−17%</span></span><span class="anno">la fuga que encontró el trabajo de campo</span></li>
+              <li><span class="node"><b>Conversión</b>mesas por acción en la ficha<span class="r gap">aún sin medir</span></span></li>
+            </ul>
+          </li>
+          <li><span class="node"><b>Gasto por ticket</b><span class="r ok">+7%</span></span>
+            <ul>
+              <li><span class="node"><b>Precio por producto</b><span class="r ok">sin cambios</span></span></li>
+              <li><span class="node"><b>Comensales por ticket</b><span class="r gap">desconocido, se perdió el recuento</span></span></li>
+            </ul>
+          </li>
+        </ul>
+      </li>
+    </ul>
+  </div>
+  <p class="tree-note">Capture mide cada semana los dos huecos de la rama de mesas. El tercero, comensales por ticket, queda abierto por diseño: contar comensales añadiría una tarea a la sala.</p>
+</section>
+
+<section class="with-margin" aria-labelledby="who-h">
+  <h2 id="who-h"><span class="num">2</span>De quién es el problema, y por qué ahora</h2>
+  <aside class="mn"><span class="fig">+27%</span>de crecimiento en un año de la cuota de Google en las reservas digitales de restaurantes en España <a class="src" href="#src-2">[2]</a>.</aside>
+  <p>Hay tres actores implicados, cada uno con una necesidad distinta:</p>
+  <ul class="points">
+    <li><strong>El dueño</strong> necesita entender un flujo de caja que nunca se detiene, y por qué se movió.</li>
+    <li><strong>El encargado</strong> necesita una acción clara, nunca más trabajo administrativo.</li>
+    <li><strong>El proveedor de caja o de pagos</strong> necesita comercios que se queden.</li>
+  </ul>
+  <p>Los dueños también se diferencian en cuánto les duele el problema y, por tanto, en lo que pagarían. Tres segmentos, con la disposición a pagar como hipótesis que las entrevistas ponen a precio por separado:</p>
+  <div class="scroll">
+  <table>
+    <thead><tr><th>Segmento</th><th>Qué necesitan</th><th>Disposición a pagar probable</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Un local, mesas cayendo</strong></td><td>Saber por qué, esta semana</td><td>La más alta: el dolor es actual. El primer segmento.</td></tr>
+      <tr><td>Un local, actividad estable</td><td>Una alerta temprana</td><td>Baja: nada parece roto</td></tr>
+      <tr><td>Grupo pequeño, de 2 a 5 locales</td><td>Detectar el local débil</td><td>Alta por grupo, si los locales se pueden comparar</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <h3>Por qué ahora</h3>
+  <ul class="points">
+    <li><strong>Google se está convirtiendo en un canal de reservas.</strong> Su cuota en las reservas digitales de restaurantes en España creció un 27% en un año <a class="src" href="#src-2">[2]</a>.</li>
+    <li><strong>Las empresas de pagos quieren el primer paso del comensal.</strong> American Express acordó comprar TheFork en 2026 <a class="src" href="#src-4">[4]</a>.</li>
+    <li><strong>La analítica ya es gratis dentro de la caja.</strong> Las cajas españolas la incluyen desde 50 € al mes <a class="src" href="#src-11">[11]</a>, así que el valor tiene que estar en el diagnóstico, no en el panel.</li>
+    <li><strong>La IA hace asequibles los informes de un solo local.</strong> Un informe semanal en lenguaje llano ya no necesita un analista por restaurante.</li>
+  </ul>
+</section>
+
+<section aria-labelledby="concept-h">
+  <h2 id="concept-h"><span class="num">3</span>El concepto: un informe semanal de captación</h2>
+  <p>Un informe de una página para el dueño cada lunes, construido solo con datos que el restaurante ya genera: su Google Business Profile y su caja, más las reservas cuando el local las registra de forma fiable. Las cifras de Google llegan con hasta cinco días de retraso, así que cada informe cubre la última semana con datos completos <a class="src" href="#src-1">[1]</a><a class="src" href="#src-5">[5]</a>. Nombre provisional: Capture.</p>
+  <ul class="points">
+    <li>Sigue un único resultado: <strong>las mesas semanales</strong>, contadas a partir de los tickets de caja.</li>
+    <li>Explica ese resultado con tres señales. <strong>Mercado</strong>: búsquedas de la categoría en la zona, de Google Trends, leídas cada mes porque las búsquedas de poco volumen aparecen como cero <a class="src" href="#src-6">[6]</a>. <strong>Visibilidad</strong>: impresiones de la ficha en la Búsqueda y en Maps. <strong>Conversión</strong>: un índice de búsqueda a mesa, tickets frente a acciones en la ficha, leído como tendencia de cuatro semanas. Es un índice y no una tasa de embudo, porque los clientes sin reserva (el 26% de las visitas en los datos de CoverManager <a class="src" href="#src-2">[2]</a>) y los habituales nunca pasan por Google.</li>
+    <li>Identifica la causa de una mala semana. Menos búsquedas en la zona es un problema de mercado. Las mismas búsquedas pero menos impresiones es un problema de visibilidad. Las mismas impresiones pero menos mesas es un problema de conversión.</li>
+    <li>Recomienda <strong>una sola acción</strong> para la semana, elegida de un conjunto fijo asociado a cada causa. Un LLM solo la redacta en lenguaje llano, así que no puede inventarse consejos que los números no respalden.</li>
+    <li>No le pide <strong>nada al equipo de sala</strong>. Es una restricción de diseño, no una funcionalidad.</li>
+  </ul>
+  <div class="vp">
+    <p>Para dueños de restaurantes independientes que ven moverse la facturación pero no saben por qué, Capture muestra si se movió el mercado, su visibilidad o su conversión, y dónde se pierden los comensales entre Google y la mesa, con datos que ya tienen y sin trabajo extra para su equipo. Las herramientas de reservas empiezan a contar en la reserva. Capture empieza en la búsqueda.</p>
+  </div>
+  <h3>Cómo consigue el informe que se actúe</h3>
+  <p>Un diagnóstico sobre el que nadie actúa no vale nada, y mi primera propuesta a un dueño fue un no. Por eso el informe está diseñado en torno a cómo deciden los dueños:</p>
+  <ul class="points">
+    <li><strong>Primero, valor.</strong> Todo dueño empieza con un análisis gratuito de fugas de sus últimos 12 meses. Da algo antes de pedir nada, y es como Capture obtiene acceso a los datos.</li>
+    <li><strong>El dueño elige la acción.</strong> El informe sugiere una, el dueño la confirma y el lunes siguiente empieza con lo que pasó. El ciclo se cierra sobre su propia decisión.</li>
+    <li><strong>Los vecinos como referencia.</strong> Cuando los datos lo permiten, compara la visibilidad con restaurantes parecidos cercanos, la comparación que los dueños ya hacen de cabeza.</li>
+    <li><strong>Pérdidas en mesas y en euros.</strong> Los dueños piensan en flujo de caja, como muestra la cita de arriba. «12 mesas por debajo de tu semana habitual, unos 500 € en ventas» mueve a un dueño; «índice −4%», no.</li>
+    <li><strong>Solo sus propios números.</strong> Cada cifra sale de Google o de su caja. Sin urgencias inventadas ni cuentas atrás.</li>
+    <li><strong>A través de gente en la que confían.</strong> Una cuarta parte de los establecimientos de Barcelona pertenece a una asociación de comerciantes o de barrio, y un tercio de los restaurantes también <a class="src" href="#src-7">[7]</a>. Las presentaciones a través de ellas llegan a los dueños donde la confianza ya existe.</li>
+  </ul>
+</section>
+
+<section aria-labelledby="service-h">
+  <h2 id="service-h"><span class="num">4</span>El servicio, de principio a fin</h2>
+  <p>La mayoría de las herramientas están pensadas para la mala semana. Esta está pensada para la semana normal. La necesidad del dueño, en sus propias palabras, es entender un flujo de caja que nunca se detiene, y un informe que solo habla cuando algo se rompe enseña a la gente a ignorarlo. Así que la mayoría de los lunes Capture simplemente hace legible la semana en mesas y euros. Solo diagnostica cuando una semana sale del rango habitual.</p>
+  <p>El blueprint también separa a dos personas que el trabajo de campo mostró que son distintas: el dueño decide y el encargado actúa. El personal de sala nunca aparece, por diseño.</p>
+  <div class="scroll">
+  <table class="bp">
+    <caption>Blueprint del servicio. La línea discontinua es la línea de visibilidad: separa lo que la gente ve de lo que funciona por detrás.</caption>
+    <thead><tr><th scope="col">Momento</th><th scope="col">El dueño decide</th><th scope="col">El encargado actúa</th><th scope="col" class="back">Capture, entre bastidores</th><th scope="col">El partner</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Análisis de fugas<span>Antes de comprar</span></th><td data-label="El dueño decide">Recibe un informe gratuito de los últimos 12 meses: adónde se fueron las mesas y la caja.</td><td data-label="El encargado actúa">Todavía no participa.</td><td data-label="Capture, entre bastidores" class="back">Lee 12 meses de historial de Google y de caja y encuentra la mayor fuga.</td><td data-label="El partner">Ofrece el análisis a sus comercios como motivo para hablar.</td></tr>
+      <tr><th scope="row">Conectar<span>Una vez</span></th><td data-label="El dueño decide">Aprueba el acceso a Google y a la caja, una sola vez.</td><td data-label="El encargado actúa">Nada que hacer.</td><td data-label="Capture, entre bastidores" class="back">Pide acceso a la ficha de Google, mapea las categorías de caja y fija el rango habitual de cada día de la semana y temporada.</td><td data-label="El partner">Ya tiene los datos de caja, así que hay un paso menos.</td></tr>
+      <tr class="core"><th scope="row">La semana normal<span>La mayoría de los lunes. El núcleo del servicio.</span></th><td data-label="El dueño decide">Lee una línea: mesas y euros dentro del rango habitual, y qué los mantuvo ahí.</td><td data-label="El encargado actúa">Nada que hacer.</td><td data-label="Capture, entre bastidores" class="back">Actualiza el rango habitual, revisa las tres señales y no dice nada.</td><td data-label="El partner">Ve un uso constante, no alertas.</td></tr>
+      <tr><th scope="row">La mala semana<span>Cuando una semana sale del rango</span></th><td data-label="El dueño decide">Ve las mesas y los euros por debajo del rango, la causa, y confirma una acción.</td><td data-label="El encargado actúa">Recibe la acción confirmada con unas instrucciones breves. Hecha en menos de una hora.</td><td data-label="Capture, entre bastidores" class="back">Identifica la causa con las tres señales y elige la acción del conjunto fijo.</td><td data-label="El partner">Todavía nada.</td></tr>
+      <tr><th scope="row">El no<span>Cuando se descarta la acción</span></th><td data-label="El dueño decide">Pospone o rechaza la acción.</td><td data-label="El encargado actúa">No le llega nada.</td><td data-label="Capture, entre bastidores" class="back">La semana siguiente propone una acción más pequeña. Tras tres descartes, le hace al dueño una pregunta: por qué.</td><td data-label="El partner">Tras tres descartes, llama su gestor de cuenta.</td></tr>
+      <tr><th scope="row">Cada trimestre<span>Renovación</span></th><td data-label="El dueño decide">Ve el trimestre en dinero: semanas en rango, acciones hechas, mesas recuperadas.</td><td data-label="El encargado actúa">Ve qué acciones funcionaron.</td><td data-label="Capture, entre bastidores" class="back">Compara semanas con y sin acciones.</td><td data-label="El partner">Obtiene evidencia de retención en toda su base de comercios.</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section class="with-margin" aria-labelledby="case-h">
+  <h2 id="case-h"><span class="num">5</span>El caso de negocio</h2>
+  <h3>Mercado</h3>
+  <aside class="mn"><span class="fig">≈ 13.000</span>restaurantes independientes en Cataluña, de 16.301 en total <a class="src" href="#src-8">[8]</a>.</aside>
+  <p>Cataluña tiene 16.301 restaurantes, más 23.781 bares <a class="src" href="#src-8">[8]</a>. Las cadenas concentran cerca del 31% de las ventas de restauración en España, pero con unas 16.300 unidades de marca frente a 83.714 locales de restauración son, como mucho, uno de cada cinco locales <a class="src" href="#src-9">[9]</a>. En Barcelona, solo el 5,1% de los establecimientos son franquicias <a class="src" href="#src-7">[7]</a>.</p>
+  <p>Tomando un 80% como independientes, el mercado alcanzable es de unos 13.000 restaurantes en Cataluña, 9.000 de ellos en la provincia de Barcelona. La cifra es conservadora: casi la mitad de los establecimientos encuestados en Barcelona son bar-restaurantes <a class="src" href="#src-7">[7]</a>, muchos con servicio de mesa pero contados como bares. No encontré ninguna cifra pública de cuántos mantienen activa su ficha de Google, así que es un filtro que comprobar en las entrevistas.</p>
+  <h3>El precio, diseñado antes que el producto</h3>
+  <p>El precio se fija en la fase de descubrimiento, no después de construir. En las diez entrevistas, después de las preguntas sobre el problema y nunca antes, cada dueño dice a qué precio mensual Capture le parecería tan barato que dudaría de él, una buena oferta, caro y demasiado caro. Las respuestas dan un rango de precio por segmento. 59 € es la hipótesis de partida, no la decisión. Los dueños también ordenan las funcionalidades: las que impulsan la disposición a pagar entran en el paquete de pago, y las que nadie pagaría se eliminan, no se empaquetan.</p>
+  <div class="scroll">
+  <table>
+    <thead><tr><th>Paquete</th><th>Qué incluye</th><th class="num">Precio a probar</th></tr></thead>
+    <tbody>
+      <tr><td>Análisis de fugas</td><td>Informe puntual de los últimos 12 meses: las tres señales y la mayor fuga</td><td class="num">Gratis</td></tr>
+      <tr><td>Semanal</td><td>Informe del lunes, la causa, una acción y el resultado de la acción de la semana anterior</td><td class="num">59 € al mes por local</td></tr>
+      <tr><td>Grupo</td><td>Semanal para cada local, más una comparación entre locales</td><td class="num">Por local, con descuento por volumen</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>Una regla atraviesa todos los paquetes: nada que necesite que el personal introduzca datos. Es la funcionalidad con más probabilidades de convertir un sí en un no.</p>
+  <h3>Quién más está cerca</h3>
+  <p>Malou gestiona la búsqueda local y las reseñas de más de 2.000 restaurantes. Toast conecta la ficha de Google, pero solo para las reseñas. Cajas españolas como Qamarero y Last.app informan de las ventas al detalle, sin métricas de la ficha al lado <a class="src" href="#src-10">[10]</a>. No encontré a nadie que cruce públicamente el embudo de Google con los datos de caja. Eso es o un hueco o una señal de que es difícil, y la primera conversación con un partner debería averiguar cuál de las dos.</p>
+
+  <h3>El modelo más sólido: integrado en un partner</h3>
+  <aside class="mn"><span class="fig">50.000+</span>restaurantes en TheFork, que American Express acordó comprar en 2026 <a class="src" href="#src-4">[4]</a>.</aside>
+  <p>Quien ya tiene los datos de transacciones (un proveedor de pagos, de punto de venta o de reservas) puede ofrecer Capture a sus comercios. Además resuelve el problema técnico más difícil: una integración en lugar de decenas de cajas. Para el partner, el valor es la retención de comercios, no los ingresos por suscripción.</p>
+  <p>La dirección del mercado lo respalda. En junio de 2026, American Express acordó comprar TheFork, una red de más de 50.000 restaurantes, por unos 700 millones de dólares <a class="src" href="#src-4">[4]</a>: una empresa de pagos que entra comprando en cómo los comensales encuentran restaurantes. Hay tres formas de estructurar un acuerdo.</p>
+  <div class="scroll">
+  <table>
+    <thead><tr><th>Modelo</th><th>Quién paga</th><th>Cuándo tiene sentido</th></tr></thead>
+    <tbody>
+      <tr><td>Capa gratuita</td><td>El partner, por retención</td><td>El coste de servicio es muy bajo y el informe está totalmente automatizado</td></tr>
+      <tr><td>Complemento premium</td><td>El comercio, con reparto de ingresos</td><td>Solo una parte de la base lo valora</td></tr>
+      <tr><td>Licencia de marca blanca</td><td>El partner, como cuota fija</td><td>El partner quiere el producto sin construirlo</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>Qué tiene que cumplirse para una capa gratuita: las bajas que evita deben pagar el servicio a todos los comercios. Los planes de caja en España van de 50 € a 175 € al mes por local, con la analítica incluida <a class="src" href="#src-11">[11]</a>. Con unos ingresos ilustrativos del partner de 70 € al mes por comercio (840 € al año), en un horizonte de un año:</p>
+  <div class="scroll">
+  <table>
+    <thead><tr><th>Coste de servicio por comercio</th><th class="num">Reducción anual de bajas necesaria para cubrir costes</th></tr></thead>
+    <tbody>
+      <tr><td>1 € al mes</td><td class="num">1,4 puntos</td></tr>
+      <tr><td>3 € al mes</td><td class="num">4,3 puntos</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>El listón es exigente salvo que el coste de servicio sea casi cero. Por eso el complemento premium es el primer acuerdo más probable, y la capa gratuita un paso posterior.</p>
+
+  <h3>Venta directa, como suelo</h3>
+  <aside class="mn"><span class="fig">7,8%</span>de las empresas españolas cerró en 2023, un suelo para cualquier estimación de bajas <a class="src" href="#src-13">[13]</a>.</aside>
+  <p>El software de reservas en España va desde planes gratuitos hasta 299 € al mes <a class="src" href="#src-12">[12]</a>, y las cajas regalan la analítica. Vendido directamente con la hipótesis de 59 €, Capture quedaría en la parte baja de ese rango. Con el 1%, el 3% y el 5% del mercado alcanzable (130, 391 y 652 restaurantes), son unos 92.000, 277.000 y 462.000 € al año. La economía unitaria decide si sobrevive. Con un margen bruto supuesto del 80%:</p>
+  <div class="scroll">
+  <table>
+    <thead><tr><th>Bajas mensuales</th><th class="num">Valor del cliente (LTV)</th><th class="num">Coste máx. de captación para un LTV/CAC de 3</th></tr></thead>
+    <tbody>
+      <tr><td>2%</td><td class="num">≈ 2.360 €</td><td class="num">≈ 790 €</td></tr>
+      <tr><td>4%</td><td class="num">≈ 1.180 €</td><td class="num">≈ 390 €</td></tr>
+      <tr><td>6%</td><td class="num">≈ 790 €</td><td class="num">≈ 260 €</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>No encontré ninguna referencia pública de bajas para software de restauración. Los cierres por sí solos marcan un suelo: en España cerró el 7,8% de las empresas en 2023, y solo el 42% de las creadas en 2018 seguía activa cinco años después, en todos los sectores <a class="src" href="#src-13">[13]</a>.</p>
+
+  <h3>Qué dicen los números</h3>
+  <p>La venta directa solo funciona con pocas bajas y una captación barata, algo poco habitual cuando se vende a restaurantes independientes uno a uno. Integrado, el mismo producto se convierte en una herramienta de retención para una empresa que ya tiene los comercios y los datos. Cada cifra de arriba es una hipótesis que probar, y el caso del partner es el primero que llevaría a un cliente.</p>
+</section>
+
+<section aria-labelledby="risks-h">
+  <h2 id="risks-h"><span class="num">6</span>Cuatro riesgos que eliminar antes de construir</h2>
+  <div class="risks">
+    <div class="risk">
+      <h3>Valor: los dueños actúan sobre un diagnóstico semanal</h3>
+      <dl>
+        <dt>Por qué podría ser falso</dt><dd>Mi primera propuesta a un dueño fue un no rotundo. Entender algo no es adoptarlo.</dd>
+        <dt>Prueba</dt><dd>Piloto concierge: 3 restaurantes, 4 semanas, informe hecho a mano.</dd>
+        <dt>Parar si</dt><dd class="kill">Menos de 2 de 3 actúan sobre al menos una recomendación.</dd>
+      </dl>
+    </div>
+    <div class="risk">
+      <h3>Usabilidad: los dueños lo entienden en dos minutos</h3>
+      <dl>
+        <dt>Por qué podría ser falso</dt><dd>Los dueños lo leen en el móvil, entre servicios. Un informe denso no sobrevive a eso.</dd>
+        <dt>Prueba</dt><dd>5 dueños leen una maqueta del informe en su móvil, sin explicación, al final de su entrevista.</dd>
+        <dt>Parar si</dt><dd class="kill">Menos de 4 de 5 saben decir la causa y la acción en dos minutos.</dd>
+      </dl>
+    </div>
+    <div class="risk">
+      <h3>Viabilidad técnica: los datos de Google y de caja bastan</h3>
+      <dl>
+        <dt>Por qué podría ser falso</dt><dd>Los datos de la ficha están agregados, llegan con hasta cinco días de retraso y necesitan un acceso a la API aprobado por Google. Los clientes sin reserva no se atribuyen.</dd>
+        <dt>Prueba</dt><dd>Los últimos 12 meses de datos de la ficha de cada local del piloto frente a sus tickets, extraídos en la semana 3.</dd>
+        <dt>Parar si</dt><dd class="kill">No hay una relación estable en al menos 2 locales.</dd>
+      </dl>
+    </div>
+    <div class="risk">
+      <h3>Viabilidad económica: alguien lo paga</h3>
+      <dl>
+        <dt>Por qué podría ser falso</dt><dd>Las cajas ya incluyen la analítica sin coste adicional, así que puede que los dueños no vean motivo para pagar otra vez <a class="src" href="#src-11">[11]</a>.</dd>
+        <dt>Prueba</dt><dd>Preguntas de precio en las 10 entrevistas con dueños, más una conversación con un proveedor de caja o de pagos.</dd>
+        <dt>Parar si</dt><dd class="kill">Menos de 3 de 10 dueños sitúan 59 € dentro de su rango aceptable, y ningún partner ve un valor de retención o de venta adicional superior a su coste de servicio.</dd>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="roadmap-h">
+  <h2 id="roadmap-h"><span class="num">7</span>Hoja de ruta: 12 semanas hasta una decisión</h2>
+  <ol class="roadmap">
+    <li><div class="when">Semanas 1 a 2<span>Descubrir</span></div><p>10 entrevistas con dueños en Barcelona: el recorrido, las fugas, si mantienen activa su ficha de Google, una prueba de usabilidad de la maqueta del informe y el rango de precio. Una conversación con un proveedor de caja o de pagos para probar el caso del partner. <span class="metric">Resultado: recorrido validado, rango de precio por segmento, resultado de usabilidad e interés del partner</span></p></li>
+    <li><div class="when">Semanas 3 a 6<span>Piloto concierge</span></div><p>Empezar con un histórico: los últimos 12 meses de datos de la ficha de cada local frente a sus tickets. Después, 3 restaurantes reciben un informe semanal hecho a mano a partir de sus propias exportaciones, con la acción elegida del conjunto fijo. <span class="metric">Métrica: recomendaciones sobre las que se actúa</span></p></li>
+    <li><div class="when">Semanas 7 a 12<span>Construir el MVP</span></div><p>Automatizar el flujo de datos de la ficha de Google y de la caja, mantener el formato de informe que funcionó y seguir el uso semanal. <span class="metric">Métrica: cambio en las mesas semanales, explicado por las tres señales</span></p></li>
+    <li><div class="when">Semana 12<span>Decidir</span></div><p>Ir integrado con un partner, ir en venta directa o parar, según los cuatro criterios de parada de arriba.</p></li>
+    <li><div class="when">Después de la semana 12<span>Si las puertas se cumplen</span></div><p>Un piloto con un partner en los meses 4 a 6, lanzamiento a su base de comercios en los meses 7 a 12 y después un segundo partner. <span class="metric">Métrica: porcentaje de comercios con las mesas semanales de nuevo en rango</span></p></li>
+  </ol>
+  <h3>Cómo se hacen las entrevistas</h3>
+  <ul class="points">
+    <li>Empezar por la última vez que cayó la facturación: qué notaron, qué abrieron, qué hicieron. Comportamiento pasado, no opiniones sobre el futuro.</li>
+    <li>No enseñar nada hasta el final. Entonces entregar la maqueta del informe y observar cómo la leen.</li>
+    <li>Preguntar por el precio al final, para que la presentación no ancle la respuesta.</li>
+    <li>Dos personas por entrevista: una pregunta y otra toma notas. Las notas se comparten el mismo día.</li>
+  </ul>
+  <h3>Cómo se decide cada puerta</h3>
+  <p>Cada puerta es una reunión de decisión de 30 minutos: una página de lectura previa enviada el día anterior, una persona que toma la decisión y criterios de parada acordados antes de que llegue la evidencia.</p>
+  <p style="margin-top:1.25rem">Métrica norte: mesas semanales. Señales de diagnóstico: búsquedas en la zona, impresiones de la ficha y el índice de búsqueda a mesa. Límite: cero tareas añadidas para el personal de sala.</p>
+</section>
+
+<section aria-labelledby="limits-h">
+  <h2 id="limits-h"><span class="num">8</span>Qué puede y qué no puede afirmar este caso</h2>
+  <ul class="points">
+    <li><strong>Un restaurante.</strong> El diagnóstico sale de un único local anonimizado. Demuestra que el problema existe, no lo frecuente que es.</li>
+    <li><strong>Dos ventanas de tiempo.</strong> Los datos de caja cubren seis meses frente a los mismos meses de tres años. Los datos de Google cubren doce meses, el máximo que permite.</li>
+    <li><strong>Sin recuento de comensales.</strong> El gasto por comensal es desconocido, así que la subida del 7% es por ticket.</li>
+    <li><strong>Visibilidad o mercado.</strong> El trabajo de campo apunta a la visibilidad. Los datos de búsquedas en la zona son la comprobación que descartaría un mercado que se encoge.</li>
+    <li><strong>Solo fuentes públicas.</strong> Las cifras de mercado salen de datos publicados. No se consultaron informes sectoriales de pago.</li>
+    <li><strong>Estimaciones.</strong> El 80% de independientes, los ingresos del partner, el coste de servicio y los niveles de bajas son supuestos, presentados como tales y puestos a prueba en la hoja de ruta.</li>
+  </ul>
+</section>
+
+<section aria-labelledby="built-h">
+  <h2 id="built-h"><span class="num">9</span>Cómo lo hice</h2>
+  <p>Este caso también es una prueba de cómo trabajo con IA. Aceleró casi todo el proceso; revisar lo que producía no se volvió más rápido. Muchas de las estructuras eran propuestas suyas, así que decidir consistía en elegir entre ellas y descartar algunas.</p>
+  <div class="scroll">
+  <table>
+    <thead><tr><th>Paso</th><th>Qué hizo la IA</th><th>Qué decidí yo</th></tr></thead>
+    <tbody>
+      <tr><td>Investigación</td><td>Hizo las búsquedas y leyó fuentes primarias: INE, Mercasa, la documentación de la API de Google, resultados de empresas</td><td>De qué cifras fiarme, por la calidad de la fuente y no por si ayudaban. Las dos cifras que descarté debilitaban el caso: un 90% muy citado sin ningún estudio publicado, y un recuento de «42.000 restaurantes» que contaba bares, lo que bajó el escenario base de 361.000 a 277.000 € al año.</td></tr>
+      <tr><td>Estructura</td><td>Redactó secciones, tablas y cálculos</td><td>El argumento: el árbol de facturación, los cuatro riesgos, los criterios de parada y la recomendación</td></tr>
+      <tr><td>Crítica</td><td>Hizo de revisores: un directivo, un diseñador, un desarrollador y un ilustrador</td><td>Qué objeciones se sostenían. Las revisiones detectaron que la primera métrica norte no recogía la fuga principal, y que el gasto por ticket no puede leerse como gasto por comensal.</td></tr>
+      <tr><td>Construcción</td><td>Escribió y probó esta página: contraste, un móvil de 360 píxeles, impresión</td><td>La dirección visual, qué se pliega en el móvil y qué se recorta</td></tr>
+      <tr><td>Trabajo de campo</td><td>Nada</td><td>Cuatro meses dentro del restaurante, los datos, las conversaciones y la cita. Es la parte menos auditable del caso, y por eso existen las diez entrevistas: para contrastarla con otros dueños.</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <h3>Dónde puede fallar este método</h3>
+  <ul class="points">
+    <li><strong>Sin el trabajo de campo, esto sería investigación de escritorio.</strong> Las tres ideas que dan forma al caso (el recuento de comensales perdido, el veto a las tareas de sala y las palabras del dueño sobre el flujo de caja) no están en ninguna base de datos.</li>
+    <li><strong>Los revisores sintéticos comparten los puntos ciegos de un mismo modelo.</strong> Cuatro roles simulados se parecen más a una opinión que a cuatro. El siguiente paso es la misma revisión con un dueño, un diseñador de producto y un ingeniero reales, antes de construir nada.</li>
+    <li><strong>La investigación solo llegó a fuentes públicas e indexadas.</strong> Los informes de pago quedaron fuera de alcance, así que las cifras de mercado se apoyan en lo publicado.</li>
+  </ul>
+  <h3>Cómo trabajo</h3>
+  <p>Convierto datos operativos desordenados en decisiones sobre las que la gente puede actuar: el problema, la evidencia, el caso y las puertas que lo deciden. En un equipo de producto, los diseñadores se ocupan de la experiencia y los ingenieros del flujo de datos, y decidimos juntos en cada puerta. Trabajando directamente con un negocio, aporto la misma estructura y mantengo los criterios de parada acordados antes de que llegue la evidencia.</p>
+</section>
+
+<div class="end">
+  <p class="big">Hablemos.</p>
+  <p class="end-sub">Si tu negocio no ve por qué se mueven sus números, me interesa conocerlo.</p>
+  <ul>
+    <li><a href="mailto:msepulvedac1@gmail.com">msepulvedac1@gmail.com</a></li>
+    <li><a href="tel:+34624486698">+34 624 486 698</a></li>
+    <li><a href="https://www.linkedin.com/in/sepulveda-michael">LinkedIn</a></li>
+    <li><a href="/es/">Perfil completo</a></li>
+    <li><a href="#title">Volver al resumen</a></li>
+  </ul>
+</div>
+
+</main>
+
+<footer class="sources">
+  <h2>Fuentes</h2>
+  <ol>
+    <li id="src-1">DashThis, límites de Google Business Profile (18 meses de historial, hasta 5 días de retraso); Yext confirma los 18 meses. <a href="https://help.dashthis.com/google-my-business-notes/limitations">help.dashthis.com</a></li>
+    <li id="src-2">CoverManager, «Las Mesas Hablan», primer semestre de 2025, publicado por Vinetur el 24 de septiembre de 2025. Datos de la propia base de clientes de la empresa, con sesgo hacia restaurantes que aceptan reservas. <a href="https://www.vinetur.com/2025092491571/la-reserva-previa-se-consolida-como-la-forma-habitual-de-acudir-a-restaurantes-en-espana.html">vinetur.com</a></li>
+    <li id="src-3">TheFork, primer estudio sobre emprendimiento en restauración en España, publicado por El Debate el 25 de septiembre de 2024. Tamaño de muestra no publicado. <a href="https://www.eldebate.com/economia/20240925/dos-motivos-bares-restaurantes-acaban-cerrando-espana_230380.html">eldebate.com</a></li>
+    <li id="src-4">Forbes España, «American Express compra TheFork», junio de 2026. El artículo da 700 millones de dólares en el cuerpo y 600 millones en el titular. <a href="https://forbes.es/ultima-hora/956114/american-express-compra-thefork-por-600-millones-para-reforzar-su-negocio-de-restauracion-en-europa/">forbes.es</a></li>
+    <li id="src-5">Google, Business Profile Performance API, referencia de DailyMetric y ayuda de Business Profile sobre métricas de rendimiento. <a href="https://developers.google.com/my-business/reference/performance/rest/v1/DailyMetric">developers.google.com</a></li>
+    <li id="src-6">Google News Initiative, «Google Trends: understanding the data». <a href="https://newsinitiative.withgoogle.com/resources/lessons/google-trends-understanding-the-data/">newsinitiative.withgoogle.com</a></li>
+    <li id="src-7">Ajuntament de Barcelona, encuesta al sector de la restauración 2024 (1.000 establecimientos). <a href="https://ajuntament.barcelona.cat/comerc/sites/default/files/2025-09/r24053_Sector_Restauracio_Informe_v1_0_1.pdf">ajuntament.barcelona.cat</a></li>
+    <li id="src-8">Mercasa, «Hostelería y restauración en Cataluña», 2026, con datos de Alimarket e INE 2025. <a href="https://www.mercasa.es/wp-content/uploads/2026/02/cataluna.pdf">mercasa.es</a></li>
+    <li id="src-9">Mercasa, «Alimentación en España 2025: hostelería y restauración», con datos del DIRCE del INE y de Alimarket. <a href="https://www.mercasa.es/wp-content/uploads/2026/01/AEE_2025_hosteleria_restauracion.pdf">mercasa.es</a></li>
+    <li id="src-10">Revisión de competidores, octubre de 2026: página de precios de Malou, ayuda de Toast sobre Google Business Profile, analítica de Qamarero. <a href="https://support.toasttab.com/en/article/Connect-a-Google-Business-Profile-to-Toast">support.toasttab.com</a></li>
+    <li id="src-11">Last.app, precios, consultados en octubre de 2026. <a href="https://www.last.app/en/pricing">last.app</a></li>
+    <li id="src-12">Qamarero, «Mejores software de reservas para restaurantes 2026», actualizado el 29 de octubre de 2026. <a href="https://qamarero.com/blog/mejores-software-reservas-restaurantes/">qamarero.com</a></li>
+    <li id="src-13">INE, Demografía Armonizada de Empresas 2023, publicada el 12 de noviembre de 2025. <a href="https://ine.es/dyngs/Prensa/es/DAE2023.htm">ine.es</a></li>
+  </ol>
+</footer>
+</div>
+</body>
+</html>
