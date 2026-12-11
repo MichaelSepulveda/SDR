@@ -9,6 +9,8 @@
 <meta property="og:description" content="Finding what is quietly holding a business back, making the case for fixing it and staying to make the fix work.">
 <meta property="og:url" content="https://michael-sepulveda.vercel.app/">
 <meta property="og:type" content="website">
+<link rel="alternate" hreflang="en" href="https://michael-sepulveda.vercel.app/">
+<link rel="alternate" hreflang="es" href="https://michael-sepulveda.vercel.app/es/">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
@@ -60,6 +62,7 @@
   header.site nav { display: flex; gap: 1.25rem; flex-wrap: wrap; }
   header.site nav a { color: var(--muted); text-decoration: none; }
   header.site nav a:hover { color: var(--ink); }
+  header.site nav .lang a[aria-current="page"] { color: var(--ink); font-weight: 700; }
 
   /* Hero */
   .hero { padding: 5.5rem 0 4rem; }
@@ -192,6 +195,7 @@
     <a href="#questions">Questions</a>
     <a href="#background">Background</a>
     <a href="#contact">Contact</a>
+    <span class="lang"><a href="/" lang="en" aria-current="page">EN</a> · <a href="/es/" lang="es">ES</a></span>
   </nav>
 </header>
 
