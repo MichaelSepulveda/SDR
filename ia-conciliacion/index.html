@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>De cinco días a menos de dos horas | Automatización con IA, por Michael Sepúlveda</title>
+<meta name="claude:search" content="Página de caso de automatización con IA: un flujo de n8n que concilia pedidos y facturas, con vídeo de la ejecución, captura del canvas, tabla de excepciones y descarga del JSON. Estilo editorial sobrio, tipografía grotesca y serif, fondo claro. También: portfolio, caso de estudio, demo de workflow.">
+<meta name="description" content="Cómo automaticé con n8n y Claude la conciliación de pedidos y facturas de dos distribuidoras de vino, y una réplica con datos ficticios que puedes ver funcionando.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://michael-sepulveda.vercel.app/ia-conciliacion/">
+<meta property="og:title" content="De cinco días a menos de dos horas | Michael Sepúlveda">
+<meta property="og:description" content="Conciliación de pedidos y facturas con IA: el caso real y una réplica en n8n con datos ficticios.">
+<meta property="og:image" content="https://michael-sepulveda.vercel.app/ia-conciliacion/flujo-n8n.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #f6f7f4; --ink: #1c2126; --muted: #5b636b; --rule: #d7dbd5;
+    --ledger: #2f5d50; --ledger-soft: #e4ece7; --tint: #eceeea; --leak: #8a3b2e; --sheet: #fdfdfb;
+    --sans: "Schibsted Grotesk", system-ui, sans-serif;
+    --serif: "Newsreader", Georgia, serif;
+    --measure: 40rem;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --paper: #15191c; --ink: #e8ebe7; --muted: #9aa39e; --rule: #2c3337;
+      --ledger: #8cc2ae; --ledger-soft: #1f2a27; --tint: #23292c; --leak: #e39a8b; --sheet: #1b2023;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--paper); color: var(--ink);
+    font-family: var(--serif); font-size: 1.1875rem; line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--ink); text-underline-offset: 0.18em; text-decoration-thickness: 1px; text-decoration-color: var(--muted); }
+  a:hover { text-decoration-thickness: 2px; text-decoration-color: var(--ink); }
+  :focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 2px; }
+  .wrap { max-width: 64rem; margin: 0 auto; padding: 0 1.5rem; }
+
+  header.site {
+    display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; flex-wrap: wrap;
+    padding: 1.75rem 0 0; font-family: var(--sans); font-size: 0.95rem;
+  }
+  header.site a { color: var(--muted); text-decoration: none; display: inline-block; padding: 0.6rem 0; }
+  header.site a.name { color: var(--ink); font-weight: 700; }
+
+  .hero { padding: 4rem 0 2.5rem; }
+  .kind { font-family: var(--sans); font-size: 0.95rem; color: var(--muted); margin: 0 0 1rem; font-weight: 500; }
+  h1 {
+    font-family: var(--sans); font-weight: 800; font-size: clamp(2.3rem, 6vw, 4.3rem);
+    line-height: 1.03; letter-spacing: -0.025em; margin: 0 0 1.75rem; max-width: 14ch;
+  }
+  .lede { font-size: 1.3rem; line-height: 1.55; max-width: var(--measure); margin: 0 0 1.5rem; }
+  .note {
+    font-family: var(--sans); font-size: 0.95rem; color: var(--muted); max-width: var(--measure);
+    border-left: 3px solid var(--rule); padding-left: 0.9rem; margin: 0;
+  }
+
+  .facts { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 2px solid var(--ink); border-bottom: 1px solid var(--rule); margin: 2.5rem 0 0; }
+  .facts div { padding: 1.25rem 1rem 1.25rem 0; }
+  .facts div + div { padding-left: 1rem; border-left: 1px solid var(--rule); }
+  .facts .v { font-family: var(--sans); font-weight: 800; font-size: clamp(1.6rem, 3.5vw, 2.3rem); letter-spacing: -0.02em; line-height: 1.1; display: block; }
+  .facts .l { font-family: var(--sans); font-size: 0.9rem; color: var(--muted); display: block; margin-top: 0.35rem; line-height: 1.4; }
+
+  figure { margin: 2.5rem 0 0; }
+  figure video, figure img { display: block; width: 100%; height: auto; border: 1px solid var(--rule); border-radius: 6px; background: var(--sheet); }
+  figcaption { font-family: var(--sans); font-size: 0.88rem; color: var(--muted); margin-top: 0.6rem; max-width: 52rem; }
+
+  section { padding: 4rem 0 0; }
+  h2 { font-family: var(--sans); font-weight: 700; font-size: 1.75rem; letter-spacing: -0.01em; margin: 0 0 1rem; }
+  h3 { font-family: var(--sans); font-weight: 700; font-size: 1.1rem; margin: 1.75rem 0 0.5rem; }
+  section > p { max-width: var(--measure); margin: 0 0 1rem; }
+
+  .journey { list-style: none; margin: 1.5rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--rule); }
+  .journey li { padding: 1.1rem 1rem 1.25rem 0; border-right: 1px solid var(--rule); }
+  .journey li + li { padding-left: 1rem; }
+  .journey li:last-child { border-right: 0; }
+  .journey .stage { font-family: var(--sans); font-weight: 700; font-size: 1.05rem; margin: 0 0 0.35rem; }
+  .journey .stage span { color: var(--ledger); font-weight: 500; margin-right: 0.35rem; }
+  .journey p { margin: 0; font-size: 0.98rem; line-height: 1.45; }
+
+  table { border-collapse: collapse; width: 100%; max-width: 52rem; font-family: var(--sans); font-size: 0.95rem; margin: 0.75rem 0 1rem; }
+  th, td { text-align: left; vertical-align: top; padding: 0.65rem 0.9rem 0.65rem 0; border-bottom: 1px solid var(--rule); }
+  th { font-weight: 700; border-bottom: 2px solid var(--ink); }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .scroll { overflow-x: auto; }
+  .src { font-family: var(--sans); font-size: 0.85rem; color: var(--muted); max-width: var(--measure); }
+
+  ol.steps { max-width: var(--measure); padding-left: 1.3rem; margin: 0 0 1rem; }
+  ol.steps li { margin-bottom: 0.5rem; }
+  code { font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; font-size: 0.85em; background: var(--tint); padding: 0.1em 0.35em; border-radius: 4px; }
+  .btn {
+    display: inline-block; font-family: var(--sans); font-weight: 700; font-size: 1rem;
+    background: var(--ink); color: var(--paper); text-decoration: none; padding: 0.8rem 1.2rem; border-radius: 6px; margin: 0.5rem 0 1.25rem;
+  }
+  .btn:hover { opacity: 0.88; color: var(--paper); }
+
+  .end { padding: 4.5rem 0 3.5rem; }
+  .end p.big { font-family: var(--sans); font-weight: 800; font-size: clamp(1.6rem, 3.5vw, 2.4rem); letter-spacing: -0.02em; line-height: 1.15; margin: 0 0 1.25rem; max-width: 24ch; }
+  .end-sub { font-family: var(--sans); font-size: 1.1rem; margin: -0.5rem 0 1.25rem; max-width: 40rem; }
+  .end ul { list-style: none; margin: 0; padding: 0; font-family: var(--sans); font-size: 1.05rem; display: flex; flex-wrap: wrap; gap: 0.75rem 2rem; }
+  .end ul a { display: inline-block; padding: 0.55rem 0; }
+
+  @media (max-width: 760px) {
+    .facts { grid-template-columns: 1fr; }
+    .facts div + div { padding-left: 0; border-left: 0; border-top: 1px solid var(--rule); }
+    .journey { grid-template-columns: 1fr; }
+    .journey li { border-right: 0; border-bottom: 1px solid var(--rule); padding-left: 0 !important; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="site">
+  <a class="name" href="../">Michael Sepúlveda</a>
+  <a href="../">Volver al perfil</a>
+</header>
+
+<main>
+
+<div class="hero">
+  <p class="kind">Automatización con IA · caso real y réplica en n8n</p>
+  <h1 id="title">De cinco días a menos de dos horas</h1>
+  <p class="lede">Cómo automaticé con n8n y Claude la conciliación de pedidos y facturas de dos distribuidoras de vino familiares, en plena adquisición. Y una réplica del flujo, con datos inventados, que puedes ver funcionando.</p>
+  <p class="note">El cliente y sus datos son confidenciales. Todo lo que aparece en la réplica (clientes, productos, importes) es ficticio. Las cifras de resultado son las del proyecto real.</p>
+
+  <div class="facts" aria-label="Resultado del proyecto real">
+    <div><span class="v">5 días → &lt;2 h</span><span class="l">Tiempo de la conciliación, antes y después del flujo</span></div>
+    <div><span class="v">Sigue en uso</span><span class="l">El equipo lo usa sin mí desde que terminó el proyecto, en marzo de 2026</span></div>
+    <div><span class="v">Piloto primero</span><span class="l">Se extendió solo después de validarlo, con umbrales cerrados con cada responsable</span></div>
+  </div>
+</div>
+
+<figure>
+  <video controls playsinline preload="metadata" poster="poster.jpg">
+    <source src="demo-flujo-n8n.mp4" type="video/mp4">
+    Tu navegador no puede reproducir el vídeo. <a href="demo-flujo-n8n.mp4">Descárgalo aquí</a>.
+  </video>
+  <figcaption>La réplica ejecutándose en n8n (54 segundos, sin sonido): 14 documentos ficticios entran por tres canales, 8 se concilian sin intervención y 6 llegan a la persona que puede resolverlos.</figcaption>
+</figure>
+
+<section aria-labelledby="problema">
+  <h2 id="problema">El problema</h2>
+  <p>Entre octubre de 2025 y marzo de 2026 acompañé a dos distribuidoras de vino familiares de Tarragona durante una adquisición de siete cifras. Originé y acoté el encargo con sus dueños, dirigí el discovery con ambas direcciones y mapeé el AS-IS de sus procesos y sistemas.</p>
+  <p>El cuello de botella estaba en la conciliación de pedidos y facturas. Los documentos llegaban por email, por WhatsApp y en papel, y había que cuadrarlos a mano contra Sage y contra hojas de Excel. El proceso llevaba cinco días.</p>
+</section>
+
+<section aria-labelledby="diseno">
+  <h2 id="diseno">El diseño, en cuatro preguntas</h2>
+  <p>Antes de construir nada, el flujo se definió respondiendo a qué entra, qué decide la IA, qué revisa una persona y qué sale.</p>
+  <ol class="journey">
+    <li>
+      <p class="stage"><span>1</span>Qué entra</p>
+      <p>Pedidos y facturas por email, WhatsApp y papel. Todo pasa a una sola bandeja con el mismo formato.</p>
+    </li>
+    <li>
+      <p class="stage"><span>2</span>Qué decide la IA</p>
+      <p>Claude lee cada documento y devuelve los campos estructurados y una confianza de lectura. Si no se fía de lo que ha leído, el documento no sigue solo.</p>
+    </li>
+    <li>
+      <p class="stage"><span>3</span>Qué revisa una persona</p>
+      <p>Solo las excepciones. Cada una llega al responsable que puede resolverla, con el motivo concreto.</p>
+    </li>
+    <li>
+      <p class="stage"><span>4</span>Qué sale</p>
+      <p>Lo que cuadra queda listo para registrarse en Sage. Al final del lote, un resumen para dirección.</p>
+    </li>
+  </ol>
+</section>
+
+<section aria-labelledby="adopcion">
+  <h2 id="adopcion">Por qué el equipo lo adoptó</h2>
+  <p>Construirlo fue la parte fácil. Lo difícil era que el equipo se fiara de un número que ya no calculaba a mano. Por eso las reglas de excepción no las puse yo: las tolerancias y los motivos se cerraron con cada responsable antes del piloto. Validamos el flujo en un piloto y solo después lo extendimos.</p>
+  <p>La prueba de que funcionó no es la reducción de tiempo, sino que el flujo sigue en uso después de que yo terminara mi parte.</p>
+</section>
+
+<section aria-labelledby="replica">
+  <h2 id="replica">La réplica en n8n</h2>
+  <p>Como no puedo enseñar los datos del cliente, he reconstruido el flujo en n8n con datos inventados. Mantiene la misma lógica: entrada multicanal, extracción con IA, cruce con el ERP y la tarifa, y excepciones dirigidas a cada responsable.</p>
+  <figure>
+    <a href="flujo-n8n.jpg"><img src="flujo-n8n.jpg" width="2400" height="670" alt="Canvas de n8n con el flujo ejecutado: disparador, configuración, bandeja unificada, extracción con Claude o simulada, consulta a Sage y tarifa Excel, conciliación con reglas de excepción, bifurcación entre listo para Sage y cola de revisión, y resumen del lote."></a>
+    <figcaption>El flujo ejecutado en n8n. Haz clic para ampliar.</figcaption>
+  </figure>
+
+  <h3>Qué pasa con los 14 documentos de prueba</h3>
+  <div class="scroll">
+  <table>
+    <thead><tr><th>Resultado</th><th>Responsable</th><th class="num">Documentos</th><th>Ejemplo</th></tr></thead>
+    <tbody>
+      <tr><td>Conciliado sin intervención</td><td>Nadie</td><td class="num">8</td><td>Incluye una factura con 0,03 € de diferencia, aceptada por la tolerancia de redondeo</td></tr>
+      <tr><td>Cantidad distinta a Sage</td><td>Almacén</td><td class="num">2</td><td>Una entrega parcial: 10 unidades facturadas de 12 pedidas</td></tr>
+      <tr><td>Precio fuera de tarifa</td><td>Comercial</td><td class="num">1</td><td>9,20 € por botella frente a 8,50 € de tarifa (+8,2 %)</td></tr>
+      <tr><td>Factura duplicada</td><td>Administración</td><td class="num">1</td><td>La misma factura reenviada días después</td></tr>
+      <tr><td>Pedido que no existe en Sage</td><td>Administración</td><td class="num">1</td><td>Un pedido por WhatsApp de un cliente sin pedido registrado</td></tr>
+      <tr><td>Lectura dudosa</td><td>Administración</td><td class="num">1</td><td>Una foto borrosa de una nota escrita a mano (confianza 0,55)</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="src">Cifras de la simulación, no del cliente. Los umbrales de ejemplo son: confianza mínima de lectura 0,80, tolerancia en el total de 0,05 € y desviación máxima de precio del 2 %.</p>
+</section>
+
+<section aria-labelledby="pruebalo">
+  <h2 id="pruebalo">Pruébalo tú</h2>
+  <p>El flujo es un archivo que se importa en cualquier n8n. En modo simulado no necesita claves ni gasta nada.</p>
+  <a class="btn" href="conciliacion-ia-simulacion.json" download>Descargar el flujo (JSON)</a>
+  <ol class="steps">
+    <li>En n8n, crea un workflow nuevo y elige <em>Import from File</em> en el menú de arriba a la derecha.</li>
+    <li>Pulsa <em>Execute</em> y abre los nodos para ver qué entra y qué sale de cada paso.</li>
+    <li>Para que la extracción la haga Claude de verdad, cambia <code>modo</code> a <code>claude</code> en <em>Configuración</em> y crea una credencial <em>Header Auth</em> con nombre <code>x-api-key</code> y tu clave de Anthropic.</li>
+  </ol>
+  <p class="src">Para ejecutar n8n en tu ordenador hace falta Node.js 24 o superior (<code>npx n8n</code>). Herramientas del proyecto real: n8n, Claude y Apify.</p>
+</section>
+
+<div class="end">
+  <p class="big">¿Hablamos?</p>
+  <p class="end-sub">Si en tu equipo hay un proceso que se cuadra a mano cada semana, me interesa conocerlo.</p>
+  <ul>
+    <li><a href="mailto:msepulvedac1@gmail.com">msepulvedac1@gmail.com</a></li>
+    <li><a href="tel:+34624486698">+34 624 486 698</a></li>
+    <li><a href="https://www.linkedin.com/in/sepulveda-michael">LinkedIn</a></li>
+    <li><a href="../">Perfil completo</a></li>
+  </ul>
+</div>
+
+</main>
+</div>
+</body>
+</html>
