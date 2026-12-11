@@ -1,0 +1,460 @@
+{
+  "name": "Conciliación de pedidos y facturas con IA (simulación)",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "66fa4f97-2960-492b-9cb8-e98b87e9dcd6",
+      "name": "Ejecutar simulación",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "6f5d6aa6-b7a3-4d5c-89ff-77e2ebca3e47",
+              "name": "modo",
+              "value": "simulado",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "bd1c9c1b-d9a2-40df-bb2d-c5834c348356",
+      "name": "Configuración",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Bandeja unificada: documentos que llegan por email, WhatsApp y papel.\n// DATOS 100% FICTICIOS (simulación del caso; el cliente real está anonimizado).\nconst modo = $('Configuración').first().json.modo;\nconst documentos = [\n  {\n    \"doc_id\": \"D01\",\n    \"canal\": \"email\",\n    \"texto\": \"[Email con PDF adjunto]\\nAsunto: Factura F-1001\\nFACTURA F-1001  Fecha: 2026-03-02\\nCliente: Bar La Plaça\\nSu pedido: PED-501\\n- 24 x Negre Criança DO Tarragona 75cl a 8,50 €\\n- 12 x Blanc Macabeu 75cl a 6,20 €\\nBase imponible: 278,40 €\",\n    \"nota_escenario\": \"Cuadra\"\n  },\n  {\n    \"doc_id\": \"D02\",\n    \"canal\": \"email\",\n    \"texto\": \"[Email con PDF adjunto]\\nAsunto: Factura F-1002\\nFACTURA F-1002  Fecha: 2026-03-02\\nCliente: Restaurant El Port\\nSu pedido: PED-502\\n- 18 x Cava Brut Nature 75cl a 7,90 €\\n- 6 x Rosat Garnatxa 75cl a 6,80 €\\nBase imponible: 183,00 €\",\n    \"nota_escenario\": \"Cuadra\"\n  },\n  {\n    \"doc_id\": \"D03\",\n    \"canal\": \"email\",\n    \"texto\": \"[Email con PDF adjunto]\\nAsunto: Factura F-1003\\nFACTURA F-1003  Fecha: 2026-03-03\\nCliente: Vinoteca Sant Pere\\nSu pedido: PED-503\\n- 36 x Negre Criança DO Tarragona 75cl a 8,50 €\\n- 6 x Vermut Negre 1L a 9,50 €\\nBase imponible: 363,03 €\",\n    \"nota_escenario\": \"Redondeo de 0,03 € dentro de tolerancia\"\n  },\n  {\n    \"doc_id\": \"D04\",\n    \"canal\": \"email\",\n    \"texto\": \"[Email con PDF adjunto]\\nAsunto: Factura F-1004\\nFACTURA F-1004  Fecha: 2026-03-03\\nCliente: Hotel Miramar\\nSu pedido: PED-504\\n- 48 x Negre Criança DO Tarragona 75cl a 9,20 €\\nBase imponible: 441,60 €\",\n    \"nota_escenario\": \"Precio fuera de tarifa\"\n  },\n  {\n    \"doc_id\": \"D05\",\n    \"canal\": \"email\",\n    \"texto\": \"[Email con PDF adjunto]\\nAsunto: Factura F-1001\\nFACTURA F-1001  Fecha: 2026-03-04\\nCliente: Bar La Plaça\\nSu pedido: PED-501\\n- 24 x Negre Criança DO Tarragona 75cl a 8,50 €\\n- 12 x Blanc Macabeu 75cl a 6,20 €\\nBase imponible: 278,40 €\",\n    \"nota_escenario\": \"Factura reenviada (duplicada)\"\n  },\n  {\n    \"doc_id\": \"D06\",\n    \"canal\": \"whatsapp\",\n    \"texto\": \"[Mensaje WhatsApp 2026-03-04]\\nHola! Soy de Bar Els Amics (ref PED-505). Os pido para esta semana:\\n- 12 x Vermut Negre 1L a 9,50 €\\n- 6 x Blanc Macabeu 75cl a 6,20 €\",\n    \"nota_escenario\": \"Cuadra\"\n  },\n  {\n    \"doc_id\": \"D07\",\n    \"canal\": \"whatsapp\",\n    \"texto\": \"[Mensaje WhatsApp 2026-03-05]\\nHola! Soy de Celler Can Mas (ref PED-506). Os pido para esta semana:\\n- 24 x Rosat Garnatxa 75cl a 6,80 €\",\n    \"nota_escenario\": \"Cantidad distinta a Sage\"\n  },\n  {\n    \"doc_id\": \"D08\",\n    \"canal\": \"whatsapp\",\n    \"texto\": \"[Foto WhatsApp, nota manuscrita, borrosa]\\nRest. Mar... (ilegible)\\nNegr? Cria... 1? cajas / bot.\\nGracias!!\",\n    \"nota_escenario\": \"Foto borrosa: lectura dudosa\"\n  },\n  {\n    \"doc_id\": \"D09\",\n    \"canal\": \"whatsapp\",\n    \"texto\": \"[Mensaje WhatsApp 2026-03-06]\\nHola! Soy de La Taverna del Moll. Os pido para esta semana:\\n- 12 x Cava Brut Nature 75cl a 7,90 €\\n- 6 x Vermut Negre 1L a 9,50 €\",\n    \"nota_escenario\": \"Pedido que no existe en Sage\"\n  },\n  {\n    \"doc_id\": \"D10\",\n    \"canal\": \"papel\",\n    \"texto\": \"[Documento en papel escaneado]\\nFACTURA Nº F-1005  2026-03-06\\nRestaurant Mar Blau  Pedido PED-507\\n- 24 x Blanc Macabeu 75cl a 6,20 €\\n- 12 x Cava Brut Nature 75cl a 7,90 €\\nTOTAL BASE: 243,60 €\",\n    \"nota_escenario\": \"Cuadra\"\n  },\n  {\n    \"doc_id\": \"D11\",\n    \"canal\": \"papel\",\n    \"texto\": \"[Documento en papel escaneado]\\nFACTURA Nº F-1006  2026-03-07\\nBodega Can Roig  Pedido PED-508\\n- 10 x Negre Criança DO Tarragona 75cl a 8,50 €\\nTOTAL BASE: 85,00 €\",\n    \"nota_escenario\": \"Entrega parcial: 10 de 12\"\n  },\n  {\n    \"doc_id\": \"D12\",\n    \"canal\": \"papel\",\n    \"texto\": \"[Documento en papel escaneado]\\nFACTURA Nº F-1007  2026-03-07\\nHostal del Camí  Pedido PED-509\\n- 18 x Rosat Garnatxa 75cl a 6,80 €\\nTOTAL BASE: 122,40 €\",\n    \"nota_escenario\": \"Cuadra\"\n  },\n  {\n    \"doc_id\": \"D13\",\n    \"canal\": \"email\",\n    \"texto\": \"[Email con PDF adjunto]\\nAsunto: Factura F-1008\\nFACTURA F-1008  Fecha: 2026-03-08\\nCliente: Cafè Rambla\\nSu pedido: PED-510\\n- 6 x Vermut Negre 1L a 9,50 €\\n- 6 x Cava Brut Nature 75cl a 7,90 €\\nBase imponible: 104,40 €\",\n    \"nota_escenario\": \"Cuadra\"\n  },\n  {\n    \"doc_id\": \"D14\",\n    \"canal\": \"whatsapp\",\n    \"texto\": \"[Mensaje WhatsApp 2026-03-08]\\nHola! Soy de Bar Centre (ref PED-511). Os pido para esta semana:\\n- 12 x Negre Criança DO Tarragona 75cl a 8,50 €\\n- 12 x Rosat Garnatxa 75cl a 6,80 €\",\n    \"nota_escenario\": \"Cuadra\"\n  }\n];\nreturn documentos.map(d => ({ json: { ...d, modo } }));\n"
+      },
+      "id": "59f32b72-4ff9-43b7-b2f5-6f6d3a7bb207",
+      "name": "Bandeja unificada (email, WhatsApp, papel)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "79ae1d29-31c9-4699-a88f-ecaf0021d73a",
+              "leftValue": "={{ $json.modo }}",
+              "rightValue": "claude",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "5df17e65-a0fe-4421-a19c-606835de4c04",
+      "name": "¿Extraer con Claude?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        660,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.anthropic.com/v1/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "anthropic-version",
+              "value": "2023-06-01"
+            },
+            {
+              "name": "content-type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: 'claude-haiku-5-5', max_tokens: 1024, messages: [{ role: 'user', content: \"Eres un asistente de administración de una distribuidora de vino. Extrae los datos del documento. Responde SOLO con un JSON válido, sin texto adicional, con estas claves: tipo ('pedido' o 'factura'), cliente, numero_pedido (o null), numero_factura (o null), fecha (YYYY-MM-DD), lineas (lista de objetos con producto, cantidad, precio_unitario), total (número, base sin IVA), confianza (0 a 1: cuánto te fías de la lectura; baja si el texto es ilegible o ambiguo). Usa estos nombres de producto exactos cuando correspondan: Negre Criança DO Tarragona 75cl; Blanc Macabeu 75cl; Rosat Garnatxa 75cl; Cava Brut Nature 75cl; Vermut Negre 1L. Si falta un precio, usa null.\\n\\nDOCUMENTO:\\n\" + $json.texto }] }) }}",
+        "options": {}
+      },
+      "id": "05bd0a22-36d7-4486-89de-96cb001d0064",
+      "name": "Claude: extraer campos",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        900,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Convierte la respuesta de Claude en campos estructurados.\n// Si la respuesta no es un JSON válido, el documento va a revisión humana (confianza 0).\nreturn $input.all().map((item, i) => {\n  const original = $('Bandeja unificada (email, WhatsApp, papel)').itemMatching(i).json;\n  let datos;\n  try {\n    const texto = item.json.content[0].text.replace(/```json|```/g, '').trim();\n    datos = JSON.parse(texto);\n  } catch (e) {\n    datos = { tipo: null, cliente: null, numero_pedido: null, numero_factura: null,\n              fecha: null, lineas: [], total: null, confianza: 0 };\n  }\n  return { json: { doc_id: original.doc_id, canal: original.canal,\n                   nota_escenario: original.nota_escenario, ...datos, origen_extraccion: 'claude' } };\n});\n"
+      },
+      "id": "8da5016a-7cb0-4a72-8d74-8f1d3632ebb6",
+      "name": "Leer respuesta de Claude",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1120,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Modo simulado (coste 0): devuelve lo que Claude extraería de cada documento.\n// En producción este paso es una llamada al modelo (rama \"Claude\").\nconst extracciones = {\n  \"D01\": {\n    \"tipo\": \"factura\",\n    \"cliente\": \"Bar La Plaça\",\n    \"numero_pedido\": \"PED-501\",\n    \"numero_factura\": \"F-1001\",\n    \"fecha\": \"2026-03-02\",\n    \"lineas\": [\n      {\n        \"producto\": \"Negre Criança DO Tarragona 75cl\",\n        \"cantidad\": 24,\n        \"precio_unitario\": 8.5\n      },\n      {\n        \"producto\": \"Blanc Macabeu 75cl\",\n        \"cantidad\": 12,\n        \"precio_unitario\": 6.2\n      }\n    ],\n    \"total\": 278.4,\n    \"confianza\": 0.97\n  },\n  \"D02\": {\n    \"tipo\": \"factura\",\n    \"cliente\": \"Restaurant El Port\",\n    \"numero_pedido\": \"PED-502\",\n    \"numero_factura\": \"F-1002\",\n    \"fecha\": \"2026-03-02\",\n    \"lineas\": [\n      {\n        \"producto\": \"Cava Brut Nature 75cl\",\n        \"cantidad\": 18,\n        \"precio_unitario\": 7.9\n      },\n      {\n        \"producto\": \"Rosat Garnatxa 75cl\",\n        \"cantidad\": 6,\n        \"precio_unitario\": 6.8\n      }\n    ],\n    \"total\": 183.0,\n    \"confianza\": 0.97\n  },\n  \"D03\": {\n    \"tipo\": \"factura\",\n    \"cliente\": \"Vinoteca Sant Pere\",\n    \"numero_pedido\": \"PED-503\",\n    \"numero_factura\": \"F-1003\",\n    \"fecha\": \"2026-03-03\",\n    \"lineas\": [\n      {\n        \"producto\": \"Negre Criança DO Tarragona 75cl\",\n        \"cantidad\": 36,\n        \"precio_unitario\": 8.5\n      },\n      {\n        \"producto\": \"Vermut Negre 1L\",\n        \"cantidad\": 6,\n        \"precio_unitario\": 9.5\n      }\n    ],\n    \"total\": 363.03,\n    \"confianza\": 0.97\n  },\n  \"D04\": {\n    \"tipo\": \"factura\",\n    \"cliente\": \"Hotel Miramar\",\n    \"numero_pedido\": \"PED-504\",\n    \"numero_factura\": \"F-1004\",\n    \"fecha\": \"2026-03-03\",\n    \"lineas\": [\n      {\n        \"producto\": \"Negre Criança DO Tarragona 75cl\",\n        \"cantidad\": 48,\n        \"precio_unitario\": 9.2\n      }\n    ],\n    \"total\": 441.6,\n    \"confianza\": 0.97\n  },\n  \"D05\": {\n    \"tipo\": \"factura\",\n    \"cliente\": \"Bar La Plaça\",\n    \"numero_pedido\": \"PED-501\",\n    \"numero_factura\": \"F-1001\",\n    \"fecha\": \"2026-03-04\",\n    \"lineas\": [\n      {\n        \"producto\": \"Negre Criança DO Tarragona 75cl\",\n        \"cantidad\": 24,\n        \"precio_unitario\": 8.5\n      },\n      {\n        \"producto\": \"Blanc Macabeu 75cl\",\n        \"cantidad\": 12,\n        \"precio_unitario\": 6.2\n      }\n    ],\n    \"total\": 278.4,\n    \"confianza\": 0.97\n  },\n  \"D06\": {\n    \"tipo\": \"pedido\",\n    \"cliente\": \"Bar Els Amics\",\n    \"numero_pedido\": \"PED-505\",\n    \"numero_factura\": null,\n    \"fecha\": \"2026-03-04\",\n    \"lineas\": [\n      {\n        \"producto\": \"Vermut Negre 1L\",\n        \"cantidad\": 12,\n        \"precio_unitario\": 9.5\n      },\n      {\n        \"producto\": \"Blanc Macabeu 75cl\",\n        \"cantidad\": 6,\n        \"precio_unitario\": 6.2\n      }\n    ],\n    \"total\": 151.2,\n    \"confianza\": 0.93\n  },\n  \"D07\": {\n    \"tipo\": \"pedido\",\n    \"cliente\": \"Celler Can Mas\",\n    \"numero_pedido\": \"PED-506\",\n    \"numero_factura\": null,\n    \"fecha\": \"2026-03-05\",\n    \"lineas\": [\n      {\n        \"producto\": \"Rosat Garnatxa 75cl\",\n        \"cantidad\": 24,\n        \"precio_unitario\": 6.8\n      }\n    ],\n    \"total\": 163.2,\n    \"confianza\": 0.95\n  },\n  \"D08\": {\n    \"tipo\": \"pedido\",\n    \"cliente\": \"Restaurant ¿Mar...?\",\n    \"numero_pedido\": null,\n    \"numero_factura\": null,\n    \"fecha\": \"2026-03-05\",\n    \"lineas\": [\n      {\n        \"producto\": \"Negre Criança DO Tarragona 75cl\",\n        \"cantidad\": 10,\n        \"precio_unitario\": 8.5\n      }\n    ],\n    \"total\": 85.0,\n    \"confianza\": 0.55\n  },\n  \"D09\": {\n    \"tipo\": \"pedido\",\n    \"cliente\": \"La Taverna del Moll\",\n    \"numero_pedido\": null,\n    \"numero_factura\": null,\n    \"fecha\": \"2026-03-06\",\n    \"lineas\": [\n      {\n        \"producto\": \"Cava Brut Nature 75cl\",\n        \"cantidad\": 12,\n        \"precio_unitario\": 7.9\n      },\n      {\n        \"producto\": \"Vermut Negre 1L\",\n        \"cantidad\": 6,\n        \"precio_unitario\": 9.5\n      }\n    ],\n    \"total\": 151.8,\n    \"confianza\": 0.94\n  },\n  \"D10\": {\n    \"tipo\": \"factura\",\n    \"cliente\": \"Restaurant Mar Blau\",\n    \"numero_pedido\": \"PED-507\",\n    \"numero_factura\": \"F-1005\",\n    \"fecha\": \"2026-03-06\",\n    \"lineas\": [\n      {\n        \"producto\": \"Blanc Macabeu 75cl\",\n        \"cantidad\": 24,\n        \"precio_unitario\": 6.2\n      },\n      {\n        \"producto\": \"Cava Brut Nature 75cl\",\n        \"cantidad\": 12,\n        \"precio_unitario\": 7.9\n      }\n    ],\n    \"total\": 243.6,\n    \"confianza\": 0.91\n  },\n  \"D11\": {\n    \"tipo\": \"factura\",\n    \"cliente\": \"Bodega Can Roig\",\n    \"numero_pedido\": \"PED-508\",\n    \"numero_factura\": \"F-1006\",\n    \"fecha\": \"2026-03-07\",\n    \"lineas\": [\n      {\n        \"producto\": \"Negre Criança DO Tarragona 75cl\",\n        \"cantidad\": 10,\n        \"precio_unitario\": 8.5\n      }\n    ],\n    \"total\": 85.0,\n    \"confianza\": 0.9\n  },\n  \"D12\": {\n    \"tipo\": \"factura\",\n    \"cliente\": \"Hostal del Camí\",\n    \"numero_pedido\": \"PED-509\",\n    \"numero_factura\": \"F-1007\",\n    \"fecha\": \"2026-03-07\",\n    \"lineas\": [\n      {\n        \"producto\": \"Rosat Garnatxa 75cl\",\n        \"cantidad\": 18,\n        \"precio_unitario\": 6.8\n      }\n    ],\n    \"total\": 122.4,\n    \"confianza\": 0.92\n  },\n  \"D13\": {\n    \"tipo\": \"factura\",\n    \"cliente\": \"Cafè Rambla\",\n    \"numero_pedido\": \"PED-510\",\n    \"numero_factura\": \"F-1008\",\n    \"fecha\": \"2026-03-08\",\n    \"lineas\": [\n      {\n        \"producto\": \"Vermut Negre 1L\",\n        \"cantidad\": 6,\n        \"precio_unitario\": 9.5\n      },\n      {\n        \"producto\": \"Cava Brut Nature 75cl\",\n        \"cantidad\": 6,\n        \"precio_unitario\": 7.9\n      }\n    ],\n    \"total\": 104.4,\n    \"confianza\": 0.97\n  },\n  \"D14\": {\n    \"tipo\": \"pedido\",\n    \"cliente\": \"Bar Centre\",\n    \"numero_pedido\": \"PED-511\",\n    \"numero_factura\": null,\n    \"fecha\": \"2026-03-08\",\n    \"lineas\": [\n      {\n        \"producto\": \"Negre Criança DO Tarragona 75cl\",\n        \"cantidad\": 12,\n        \"precio_unitario\": 8.5\n      },\n      {\n        \"producto\": \"Rosat Garnatxa 75cl\",\n        \"cantidad\": 12,\n        \"precio_unitario\": 6.8\n      }\n    ],\n    \"total\": 183.6,\n    \"confianza\": 0.94\n  }\n};\nreturn $input.all().map(item => ({\n  json: {\n    doc_id: item.json.doc_id,\n    canal: item.json.canal,\n    nota_escenario: item.json.nota_escenario,\n    ...extracciones[item.json.doc_id],\n    origen_extraccion: 'simulada'\n  }\n}));\n"
+      },
+      "id": "bbe9beb4-d9f6-4f2b-b266-7afeb8e2ab43",
+      "name": "Extracción simulada (sin coste)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        900,
+        440
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Consulta a los sistemas del cliente (simulados):\n//  - Sage: pedidos registrados\n//  - Excel: tarifa de precios por producto\nconst pedidosSage = [\n  {\n    \"numero_pedido\": \"PED-501\",\n    \"cliente\": \"Bar La Plaça\",\n    \"lineas\": [\n      {\n        \"producto\": \"Negre Criança DO Tarragona 75cl\",\n        \"cantidad\": 24,\n        \"precio_unitario\": 8.5\n      },\n      {\n        \"producto\": \"Blanc Macabeu 75cl\",\n        \"cantidad\": 12,\n        \"precio_unitario\": 6.2\n      }\n    ],\n    \"total\": 278.4\n  },\n  {\n    \"numero_pedido\": \"PED-502\",\n    \"cliente\": \"Restaurant El Port\",\n    \"lineas\": [\n      {\n        \"producto\": \"Cava Brut Nature 75cl\",\n        \"cantidad\": 18,\n        \"precio_unitario\": 7.9\n      },\n      {\n        \"producto\": \"Rosat Garnatxa 75cl\",\n        \"cantidad\": 6,\n        \"precio_unitario\": 6.8\n      }\n    ],\n    \"total\": 183.0\n  },\n  {\n    \"numero_pedido\": \"PED-503\",\n    \"cliente\": \"Vinoteca Sant Pere\",\n    \"lineas\": [\n      {\n        \"producto\": \"Negre Criança DO Tarragona 75cl\",\n        \"cantidad\": 36,\n        \"precio_unitario\": 8.5\n      },\n      {\n        \"producto\": \"Vermut Negre 1L\",\n        \"cantidad\": 6,\n        \"precio_unitario\": 9.5\n      }\n    ],\n    \"total\": 363.0\n  },\n  {\n    \"numero_pedido\": \"PED-504\",\n    \"cliente\": \"Hotel Miramar\",\n    \"lineas\": [\n      {\n        \"producto\": \"Negre Criança DO Tarragona 75cl\",\n        \"cantidad\": 48,\n        \"precio_unitario\": 8.5\n      }\n    ],\n    \"total\": 408.0\n  },\n  {\n    \"numero_pedido\": \"PED-505\",\n    \"cliente\": \"Bar Els Amics\",\n    \"lineas\": [\n      {\n        \"producto\": \"Vermut Negre 1L\",\n        \"cantidad\": 12,\n        \"precio_unitario\": 9.5\n      },\n      {\n        \"producto\": \"Blanc Macabeu 75cl\",\n        \"cantidad\": 6,\n        \"precio_unitario\": 6.2\n      }\n    ],\n    \"total\": 151.2\n  },\n  {\n    \"numero_pedido\": \"PED-506\",\n    \"cliente\": \"Celler Can Mas\",\n    \"lineas\": [\n      {\n        \"producto\": \"Rosat Garnatxa 75cl\",\n        \"cantidad\": 12,\n        \"precio_unitario\": 6.8\n      }\n    ],\n    \"total\": 81.6\n  },\n  {\n    \"numero_pedido\": \"PED-507\",\n    \"cliente\": \"Restaurant Mar Blau\",\n    \"lineas\": [\n      {\n        \"producto\": \"Blanc Macabeu 75cl\",\n        \"cantidad\": 24,\n        \"precio_unitario\": 6.2\n      },\n      {\n        \"producto\": \"Cava Brut Nature 75cl\",\n        \"cantidad\": 12,\n        \"precio_unitario\": 7.9\n      }\n    ],\n    \"total\": 243.6\n  },\n  {\n    \"numero_pedido\": \"PED-508\",\n    \"cliente\": \"Bodega Can Roig\",\n    \"lineas\": [\n      {\n        \"producto\": \"Negre Criança DO Tarragona 75cl\",\n        \"cantidad\": 12,\n        \"precio_unitario\": 8.5\n      }\n    ],\n    \"total\": 102.0\n  },\n  {\n    \"numero_pedido\": \"PED-509\",\n    \"cliente\": \"Hostal del Camí\",\n    \"lineas\": [\n      {\n        \"producto\": \"Rosat Garnatxa 75cl\",\n        \"cantidad\": 18,\n        \"precio_unitario\": 6.8\n      }\n    ],\n    \"total\": 122.4\n  },\n  {\n    \"numero_pedido\": \"PED-510\",\n    \"cliente\": \"Cafè Rambla\",\n    \"lineas\": [\n      {\n        \"producto\": \"Vermut Negre 1L\",\n        \"cantidad\": 6,\n        \"precio_unitario\": 9.5\n      },\n      {\n        \"producto\": \"Cava Brut Nature 75cl\",\n        \"cantidad\": 6,\n        \"precio_unitario\": 7.9\n      }\n    ],\n    \"total\": 104.4\n  },\n  {\n    \"numero_pedido\": \"PED-511\",\n    \"cliente\": \"Bar Centre\",\n    \"lineas\": [\n      {\n        \"producto\": \"Negre Criança DO Tarragona 75cl\",\n        \"cantidad\": 12,\n        \"precio_unitario\": 8.5\n      },\n      {\n        \"producto\": \"Rosat Garnatxa 75cl\",\n        \"cantidad\": 12,\n        \"precio_unitario\": 6.8\n      }\n    ],\n    \"total\": 183.6\n  }\n];\nconst tarifaExcel = {\n  \"Negre Criança DO Tarragona 75cl\": 8.5,\n  \"Blanc Macabeu 75cl\": 6.2,\n  \"Rosat Garnatxa 75cl\": 6.8,\n  \"Cava Brut Nature 75cl\": 7.9,\n  \"Vermut Negre 1L\": 9.5\n};\nconst porNumero = Object.fromEntries(pedidosSage.map(p => [p.numero_pedido, p]));\nreturn $input.all().map(item => ({\n  json: {\n    ...item.json,\n    pedido_sage: porNumero[item.json.numero_pedido] || null,\n    tarifa_excel: tarifaExcel\n  }\n}));\n"
+      },
+      "id": "ed95f060-6420-45a1-9b33-a735b1d3a84f",
+      "name": "Consultar Sage y tarifa Excel (simulado)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1340,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Conciliación con reglas de excepción.\n// Las reglas y tolerancias se acordaron con cada responsable del proceso (aquí, valores de ejemplo).\nconst REGLAS = {\n  confianza_minima: 0.80,       // por debajo, lectura dudosa -> revisión humana\n  tolerancia_total_eur: 0.05,   // redondeos aceptados en el total\n  tolerancia_precio_pct: 0.02   // desviación máxima frente a la tarifa\n};\nconst RESPONSABLE = {\n  lectura_dudosa: 'Administración',\n  factura_duplicada: 'Administración',\n  pedido_no_en_sage: 'Administración',\n  cantidad_distinta: 'Almacén',\n  precio_fuera_de_tarifa: 'Comercial',\n  total_no_cuadra: 'Administración'\n};\nconst facturasVistas = new Set();\nconst fmt = n => (Math.round(n * 100) / 100).toFixed(2).replace('.', ',') + ' €';\n\nreturn $input.all().map(item => {\n  const d = item.json;\n  const motivos = [];\n  const notas = [];\n\n  if ((d.confianza ?? 0) < REGLAS.confianza_minima) {\n    motivos.push({ tipo: 'lectura_dudosa', detalle: `Confianza de lectura ${d.confianza}` });\n  } else {\n    if (d.tipo === 'factura' && d.numero_factura) {\n      if (facturasVistas.has(d.numero_factura)) {\n        motivos.push({ tipo: 'factura_duplicada', detalle: `${d.numero_factura} ya se procesó en este lote` });\n      }\n      facturasVistas.add(d.numero_factura);\n    }\n    const ped = d.pedido_sage;\n    if (!ped) {\n      motivos.push({ tipo: 'pedido_no_en_sage', detalle: `No hay pedido en Sage para ${d.cliente} (${d.numero_pedido || 'sin número'})` });\n    } else if (!motivos.length) {\n      for (const linea of d.lineas || []) {\n        const enSage = ped.lineas.find(l => l.producto === linea.producto);\n        if (!enSage) {\n          motivos.push({ tipo: 'cantidad_distinta', detalle: `${linea.producto} no está en el pedido de Sage` });\n          continue;\n        }\n        if (linea.cantidad !== enSage.cantidad) {\n          motivos.push({ tipo: 'cantidad_distinta', detalle: `${linea.producto}: documento ${linea.cantidad} uds, Sage ${enSage.cantidad} uds` });\n        }\n        const tarifa = d.tarifa_excel[linea.producto];\n        if (tarifa && linea.precio_unitario != null) {\n          const desv = (linea.precio_unitario - tarifa) / tarifa;\n          if (Math.abs(desv) > REGLAS.tolerancia_precio_pct) {\n            motivos.push({ tipo: 'precio_fuera_de_tarifa', detalle: `${linea.producto}: ${fmt(linea.precio_unitario)} frente a tarifa ${fmt(tarifa)} (${(desv * 100).toFixed(1).replace('.', ',')}%)` });\n          }\n        }\n      }\n      if (!motivos.length) {\n        const dif = Math.abs((d.total ?? 0) - ped.total);\n        if (dif > REGLAS.tolerancia_total_eur) {\n          motivos.push({ tipo: 'total_no_cuadra', detalle: `Total ${fmt(d.total)} frente a Sage ${fmt(ped.total)}` });\n        } else if (dif > 0) {\n          notas.push(`Diferencia de ${fmt(dif)} aceptada por tolerancia de redondeo`);\n        }\n      }\n    }\n  }\n\n  const estado = motivos.length ? 'excepcion' : 'conciliado';\n  return { json: {\n    doc_id: d.doc_id, canal: d.canal, tipo: d.tipo, cliente: d.cliente,\n    numero_pedido: d.numero_pedido, numero_factura: d.numero_factura,\n    total: d.total, estado, motivos,\n    responsables: [...new Set(motivos.map(m => RESPONSABLE[m.tipo]))],\n    notas, nota_escenario: d.nota_escenario\n  } };\n});\n"
+      },
+      "id": "1126b21c-5a90-4d9b-b9d9-33a6557daa13",
+      "name": "Conciliar con reglas de excepción",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1560,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "5770464d-bebb-401a-b188-a169170d653d",
+              "leftValue": "={{ $json.estado }}",
+              "rightValue": "conciliado",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "a1a8ab20-395a-42ee-bef9-55d280ac1b21",
+      "name": "¿Cuadra?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1780,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Documentos que cuadran: se preparan para registrarlos en Sage sin intervención.\n// (Simulado: en producción aquí iría la escritura en Sage o el export que se importa.)\nreturn $input.all().map(item => ({ json: {\n  accion: item.json.tipo === 'factura' ? 'Marcar factura como conciliada en Sage' : 'Confirmar pedido en Sage',\n  doc_id: item.json.doc_id,\n  referencia: item.json.numero_factura || item.json.numero_pedido,\n  cliente: item.json.cliente,\n  total: item.json.total,\n  notas: item.json.notas\n} }));\n"
+      },
+      "id": "be8372fa-6f14-482e-823d-418d0b5f42a5",
+      "name": "Listo para Sage (sin intervención)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2020,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Solo lo que no cuadra llega a una persona, con el motivo y el responsable.\n// (Simulado: en producción este mensaje se enviaba al responsable por su canal habitual.)\nreturn $input.all().map(item => {\n  const d = item.json;\n  const ref = d.numero_factura || d.numero_pedido || d.doc_id;\n  return { json: {\n    para: d.responsables.join(', '),\n    doc_id: d.doc_id,\n    canal_origen: d.canal,\n    mensaje: `[${d.responsables.join(' / ')}] ${ref} · ${d.cliente}: ` + d.motivos.map(m => m.detalle).join('; '),\n    motivos: d.motivos.map(m => m.tipo)\n  } };\n});\n"
+      },
+      "id": "5ee0d342-8719-4eb3-8f05-18a6da3fbb45",
+      "name": "Cola de revisión por responsable",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2020,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Resumen del lote para dirección (cifras de esta simulación, no del cliente real).\nconst docs = $input.all().map(i => i.json);\nconst cuenta = (arr, f) => arr.reduce((acc, x) => { const k = f(x); acc[k] = (acc[k] || 0) + 1; return acc; }, {});\nconst conciliados = docs.filter(d => d.estado === 'conciliado').length;\nconst excepciones = docs.filter(d => d.estado === 'excepcion');\nreturn [{ json: {\n  documentos_procesados: docs.length,\n  por_canal: cuenta(docs, d => d.canal),\n  conciliados_automaticamente: conciliados,\n  pct_automatico: Math.round(conciliados / docs.length * 100) + '%',\n  a_revision_humana: excepciones.length,\n  excepciones_por_motivo: cuenta(excepciones.flatMap(d => d.motivos), m => m.tipo),\n  excepciones_por_responsable: cuenta(excepciones.flatMap(d => d.responsables), r => r)\n} }];\n"
+      },
+      "id": "5330d012-726b-41ef-87d3-1e73bae8031d",
+      "name": "Resumen del lote",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1780,
+        500
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Conciliación de pedidos y facturas con IA (simulación)\nReproduce con **datos ficticios** el flujo que construí para dos distribuidoras de vino familiares: el proceso pasó de unos 5 días a menos de 2 horas.\n\n**Cómo probarlo:** pulsa *Execute* (o *Test workflow*, según la versión). En *Configuración*, `modo = simulado` no gasta nada; `modo = claude` extrae los campos con la API de Anthropic (crea una credencial *Header Auth* con nombre `x-api-key` y tu clave).",
+        "height": 170,
+        "width": 640,
+        "color": 4
+      },
+      "id": "e962541f-fd8a-47d0-809a-173182515386",
+      "name": "Nota: qué es",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -40
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### 1. Entrada multicanal\nLos documentos llegaban por **email** (PDF), **WhatsApp** (fotos y mensajes) y en **papel**. Todo entra a una sola bandeja con el mismo formato.",
+        "height": 110,
+        "width": 420,
+        "color": 6
+      },
+      "id": "a0b1bac2-d854-4384-b32f-e0087fb82c21",
+      "name": "Nota: entrada",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        360,
+        480
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### 2. Extracción con IA\nEl modelo lee cada documento y devuelve campos estructurados y una **confianza de lectura**. Si no se fía, el documento no sigue solo.",
+        "height": 110,
+        "width": 460,
+        "color": 5
+      },
+      "id": "b35a27db-1c6a-460f-9810-fe7d784b7c51",
+      "name": "Nota: extracción",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        860,
+        -10
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### 3. Conciliación\nSe cruza con **Sage** (pedidos) y el **Excel de tarifas**. Las tolerancias y los motivos de excepción se acordaron con cada responsable antes del piloto: por eso el equipo lo adoptó.",
+        "height": 120,
+        "width": 440,
+        "color": 6
+      },
+      "id": "5259de51-3050-4ba2-9cf1-5f15d0dba782",
+      "name": "Nota: conciliación",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1290,
+        480
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### 4. Solo las excepciones llegan a una persona\nLo que cuadra queda listo para Sage. Lo que no, va al responsable que puede resolverlo (Administración, Almacén o Comercial) con el motivo concreto.",
+        "height": 110,
+        "width": 460,
+        "color": 4
+      },
+      "id": "438a2a4c-8802-4267-a246-072e8395e8e7",
+      "name": "Nota: salida",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1980,
+        -50
+      ]
+    }
+  ],
+  "connections": {
+    "Ejecutar simulación": {
+      "main": [
+        [
+          {
+            "node": "Configuración",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Configuración": {
+      "main": [
+        [
+          {
+            "node": "Bandeja unificada (email, WhatsApp, papel)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Bandeja unificada (email, WhatsApp, papel)": {
+      "main": [
+        [
+          {
+            "node": "¿Extraer con Claude?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Extraer con Claude?": {
+      "main": [
+        [
+          {
+            "node": "Claude: extraer campos",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Extracción simulada (sin coste)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claude: extraer campos": {
+      "main": [
+        [
+          {
+            "node": "Leer respuesta de Claude",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leer respuesta de Claude": {
+      "main": [
+        [
+          {
+            "node": "Consultar Sage y tarifa Excel (simulado)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extracción simulada (sin coste)": {
+      "main": [
+        [
+          {
+            "node": "Consultar Sage y tarifa Excel (simulado)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Consultar Sage y tarifa Excel (simulado)": {
+      "main": [
+        [
+          {
+            "node": "Conciliar con reglas de excepción",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Conciliar con reglas de excepción": {
+      "main": [
+        [
+          {
+            "node": "¿Cuadra?",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Resumen del lote",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Cuadra?": {
+      "main": [
+        [
+          {
+            "node": "Listo para Sage (sin intervención)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Cola de revisión por responsable",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}
