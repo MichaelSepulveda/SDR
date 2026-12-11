@@ -11,6 +11,8 @@
 <meta property="og:title" content="De cinco días a menos de dos horas | Michael Sepúlveda">
 <meta property="og:description" content="Conciliación de pedidos y facturas con IA: el caso real y una réplica en n8n con datos ficticios.">
 <meta property="og:image" content="https://michael-sepulveda.vercel.app/ia-conciliacion/flujo-n8n.jpg">
+<link rel="alternate" hreflang="es" href="https://michael-sepulveda.vercel.app/ia-conciliacion/">
+<link rel="alternate" hreflang="en" href="https://michael-sepulveda.vercel.app/ai-reconciliation/">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
@@ -45,6 +47,9 @@
   }
   header.site a { color: var(--muted); text-decoration: none; display: inline-block; padding: 0.6rem 0; }
   header.site a.name { color: var(--ink); font-weight: 700; }
+  header.site nav { display: flex; gap: 1.25rem; align-items: baseline; }
+  header.site .lang a { padding: 0.6rem 0.15rem; }
+  header.site .lang a[aria-current="page"] { color: var(--ink); font-weight: 700; }
 
   .hero { padding: 4rem 0 2.5rem; }
   .kind { font-family: var(--sans); font-size: 0.95rem; color: var(--muted); margin: 0 0 1rem; font-weight: 500; }
@@ -116,7 +121,10 @@
 
 <header class="site">
   <a class="name" href="/">Michael Sepúlveda</a>
-  <a href="/">Volver al perfil</a>
+  <nav>
+    <span class="lang"><a href="/ia-conciliacion/" lang="es" aria-current="page">ES</a> · <a href="/ai-reconciliation/" lang="en">EN</a></span>
+    <a href="/">Volver al perfil</a>
+  </nav>
 </header>
 
 <main>

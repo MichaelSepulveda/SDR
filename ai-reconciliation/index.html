@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>From five days to under two hours | AI automation case by Michael Sepúlveda</title>
+<meta name="claude:search" content="AI automation case page: an n8n workflow that reconciles orders and invoices, with a video of the run, the canvas, an exceptions table and the workflow JSON to download. Sober editorial style, grotesque and serif type, light background. Also: portfolio, case study, workflow demo.">
+<meta name="description" content="How I automated order and invoice reconciliation for two wine distributors with n8n and Claude, plus a working replica with fictional data.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://michael-sepulveda.vercel.app/ai-reconciliation/">
+<meta property="og:title" content="From five days to under two hours | Michael Sepúlveda">
+<meta property="og:description" content="Order and invoice reconciliation with AI: the real case and an n8n replica with fictional data.">
+<meta property="og:image" content="https://michael-sepulveda.vercel.app/ia-conciliacion/flujo-n8n.jpg">
+<link rel="alternate" hreflang="es" href="https://michael-sepulveda.vercel.app/ia-conciliacion/">
+<link rel="alternate" hreflang="en" href="https://michael-sepulveda.vercel.app/ai-reconciliation/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #f6f7f4; --ink: #1c2126; --muted: #5b636b; --rule: #d7dbd5;
+    --ledger: #2f5d50; --ledger-soft: #e4ece7; --tint: #eceeea; --leak: #8a3b2e; --sheet: #fdfdfb;
+    --sans: "Schibsted Grotesk", system-ui, sans-serif;
+    --serif: "Newsreader", Georgia, serif;
+    --measure: 40rem;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --paper: #15191c; --ink: #e8ebe7; --muted: #9aa39e; --rule: #2c3337;
+      --ledger: #8cc2ae; --ledger-soft: #1f2a27; --tint: #23292c; --leak: #e39a8b; --sheet: #1b2023;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--paper); color: var(--ink);
+    font-family: var(--serif); font-size: 1.1875rem; line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--ink); text-underline-offset: 0.18em; text-decoration-thickness: 1px; text-decoration-color: var(--muted); }
+  a:hover { text-decoration-thickness: 2px; text-decoration-color: var(--ink); }
+  :focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 2px; }
+  .wrap { max-width: 64rem; margin: 0 auto; padding: 0 1.5rem; }
+
+  header.site {
+    display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; flex-wrap: wrap;
+    padding: 1.75rem 0 0; font-family: var(--sans); font-size: 0.95rem;
+  }
+  header.site a { color: var(--muted); text-decoration: none; display: inline-block; padding: 0.6rem 0; }
+  header.site a.name { color: var(--ink); font-weight: 700; }
+  header.site nav { display: flex; gap: 1.25rem; align-items: baseline; }
+  header.site .lang a { padding: 0.6rem 0.15rem; }
+  header.site .lang a[aria-current="page"] { color: var(--ink); font-weight: 700; }
+
+  .hero { padding: 4rem 0 2.5rem; }
+  .kind { font-family: var(--sans); font-size: 0.95rem; color: var(--muted); margin: 0 0 1rem; font-weight: 500; }
+  h1 {
+    font-family: var(--sans); font-weight: 800; font-size: clamp(2.3rem, 6vw, 4.3rem);
+    line-height: 1.03; letter-spacing: -0.025em; margin: 0 0 1.75rem; max-width: 14ch;
+  }
+  .lede { font-size: 1.3rem; line-height: 1.55; max-width: var(--measure); margin: 0 0 1.5rem; }
+  .note {
+    font-family: var(--sans); font-size: 0.95rem; color: var(--muted); max-width: var(--measure);
+    border-left: 3px solid var(--rule); padding-left: 0.9rem; margin: 0;
+  }
+
+  .facts { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 2px solid var(--ink); border-bottom: 1px solid var(--rule); margin: 2.5rem 0 0; }
+  .facts div { padding: 1.25rem 1rem 1.25rem 0; }
+  .facts div + div { padding-left: 1rem; border-left: 1px solid var(--rule); }
+  .facts .v { font-family: var(--sans); font-weight: 800; font-size: clamp(1.6rem, 3.5vw, 2.3rem); letter-spacing: -0.02em; line-height: 1.1; display: block; }
+  .facts .l { font-family: var(--sans); font-size: 0.9rem; color: var(--muted); display: block; margin-top: 0.35rem; line-height: 1.4; }
+
+  figure { margin: 2.5rem 0 0; }
+  figure video, figure img { display: block; width: 100%; height: auto; border: 1px solid var(--rule); border-radius: 6px; background: var(--sheet); }
+  figcaption { font-family: var(--sans); font-size: 0.88rem; color: var(--muted); margin-top: 0.6rem; max-width: 52rem; }
+
+  section { padding: 4rem 0 0; }
+  h2 { font-family: var(--sans); font-weight: 700; font-size: 1.75rem; letter-spacing: -0.01em; margin: 0 0 1rem; }
+  h3 { font-family: var(--sans); font-weight: 700; font-size: 1.1rem; margin: 1.75rem 0 0.5rem; }
+  section > p { max-width: var(--measure); margin: 0 0 1rem; }
+
+  .journey { list-style: none; margin: 1.5rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--rule); }
+  .journey li { padding: 1.1rem 1rem 1.25rem 0; border-right: 1px solid var(--rule); }
+  .journey li + li { padding-left: 1rem; }
+  .journey li:last-child { border-right: 0; }
+  .journey .stage { font-family: var(--sans); font-weight: 700; font-size: 1.05rem; margin: 0 0 0.35rem; }
+  .journey .stage span { color: var(--ledger); font-weight: 500; margin-right: 0.35rem; }
+  .journey p { margin: 0; font-size: 0.98rem; line-height: 1.45; }
+
+  table { border-collapse: collapse; width: 100%; max-width: 52rem; font-family: var(--sans); font-size: 0.95rem; margin: 0.75rem 0 1rem; }
+  th, td { text-align: left; vertical-align: top; padding: 0.65rem 0.9rem 0.65rem 0; border-bottom: 1px solid var(--rule); }
+  th { font-weight: 700; border-bottom: 2px solid var(--ink); }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .scroll { overflow-x: auto; }
+  .src { font-family: var(--sans); font-size: 0.85rem; color: var(--muted); max-width: var(--measure); }
+
+  ol.steps { max-width: var(--measure); padding-left: 1.3rem; margin: 0 0 1rem; }
+  ol.steps li { margin-bottom: 0.5rem; }
+  code { font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; font-size: 0.85em; background: var(--tint); padding: 0.1em 0.35em; border-radius: 4px; }
+  .btn {
+    display: inline-block; font-family: var(--sans); font-weight: 700; font-size: 1rem;
+    background: var(--ink); color: var(--paper); text-decoration: none; padding: 0.8rem 1.2rem; border-radius: 6px; margin: 0.5rem 0 1.25rem;
+  }
+  .btn:hover { opacity: 0.88; color: var(--paper); }
+
+  .end { padding: 4.5rem 0 3.5rem; }
+  .end p.big { font-family: var(--sans); font-weight: 800; font-size: clamp(1.6rem, 3.5vw, 2.4rem); letter-spacing: -0.02em; line-height: 1.15; margin: 0 0 1.25rem; max-width: 24ch; }
+  .end-sub { font-family: var(--sans); font-size: 1.1rem; margin: -0.5rem 0 1.25rem; max-width: 40rem; }
+  .end ul { list-style: none; margin: 0; padding: 0; font-family: var(--sans); font-size: 1.05rem; display: flex; flex-wrap: wrap; gap: 0.75rem 2rem; }
+  .end ul a { display: inline-block; padding: 0.55rem 0; }
+
+  @media (max-width: 760px) {
+    .facts { grid-template-columns: 1fr; }
+    .facts div + div { padding-left: 0; border-left: 0; border-top: 1px solid var(--rule); }
+    .journey { grid-template-columns: 1fr; }
+    .journey li { border-right: 0; border-bottom: 1px solid var(--rule); padding-left: 0 !important; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="site">
+  <a class="name" href="/">Michael Sepúlveda</a>
+  <nav>
+    <span class="lang"><a href="/ia-conciliacion/" lang="es">ES</a> · <a href="/ai-reconciliation/" lang="en" aria-current="page">EN</a></span>
+    <a href="/">Back to profile</a>
+  </nav>
+</header>
+
+<main>
+
+<div class="hero">
+  <p class="kind">AI automation · real case and n8n replica</p>
+  <h1 id="title">From five days to under two hours</h1>
+  <p class="lede">How I automated order and invoice reconciliation for two family-owned wine distributors in the middle of an acquisition, using n8n and Claude. And a replica of the workflow, with made-up data, that you can watch running.</p>
+  <p class="note">The client and its data are confidential. Everything in the replica (customers, products, amounts) is fictional. The result figures are from the real project. The client worked in Spanish, so the workflow and its labels are in Spanish.</p>
+
+  <div class="facts" aria-label="Result of the real project">
+    <div><span class="v">5 days → &lt;2 h</span><span class="l">Reconciliation time, before and after the workflow</span></div>
+    <div><span class="v">Still in use</span><span class="l">The team has run it without me since the project ended in March 2026</span></div>
+    <div><span class="v">Pilot first</span><span class="l">Rolled out only after it was validated, with thresholds agreed with each process owner</span></div>
+  </div>
+</div>
+
+<figure>
+  <video controls playsinline preload="metadata" poster="/ai-reconciliation/poster-en.jpg">
+    <source src="/ai-reconciliation/demo-workflow-n8n-en.mp4" type="video/mp4">
+    Your browser can't play this video. <a href="/ai-reconciliation/demo-workflow-n8n-en.mp4">Download it here</a>.
+  </video>
+  <figcaption>The replica running in n8n (54 seconds, no sound, English captions): 14 fictional documents come in through three channels, 8 are reconciled with no one involved and 6 reach the person who can resolve them.</figcaption>
+</figure>
+
+<section aria-labelledby="problema">
+  <h2 id="problema">The problem</h2>
+  <p>From October 2025 to March 2026 I worked with two family-owned wine distributors in Tarragona through a seven-figure acquisition. I originated and scoped the engagement with the owners, led discovery with both management teams and mapped the as-is state of their processes and systems.</p>
+  <p>The bottleneck was reconciling orders and invoices. Documents arrived by email, by WhatsApp and on paper, and had to be matched by hand against Sage and Excel sheets. The process took five days.</p>
+</section>
+
+<section aria-labelledby="diseno">
+  <h2 id="diseno">The design, in four questions</h2>
+  <p>Before building anything, the workflow was defined by answering what comes in, what the AI decides, what a person reviews and what comes out.</p>
+  <ol class="journey">
+    <li>
+      <p class="stage"><span>1</span>What comes in</p>
+      <p>Orders and invoices by email, WhatsApp and paper. Everything goes into a single inbox in one format.</p>
+    </li>
+    <li>
+      <p class="stage"><span>2</span>What the AI decides</p>
+      <p>Claude reads each document and returns structured fields plus a reading confidence. If it doesn't trust what it read, the document doesn't move on by itself.</p>
+    </li>
+    <li>
+      <p class="stage"><span>3</span>What a person reviews</p>
+      <p>Only the exceptions. Each one goes to the owner who can resolve it, with the specific reason.</p>
+    </li>
+    <li>
+      <p class="stage"><span>4</span>What comes out</p>
+      <p>What matches is ready to post in Sage. At the end of each batch, a summary for management.</p>
+    </li>
+  </ol>
+</section>
+
+<section aria-labelledby="adopcion">
+  <h2 id="adopcion">Why the team adopted it</h2>
+  <p>Building it was the easy part. The hard part was getting the team to trust a number they no longer worked out by hand. So I didn't set the exception rules myself: tolerances and reasons were agreed with each process owner before the pilot. We validated the workflow in a pilot and only then rolled it out.</p>
+  <p>The proof that it worked isn't the time saved. It's that the workflow is still in use after my part ended.</p>
+</section>
+
+<section aria-labelledby="replica">
+  <h2 id="replica">The replica in n8n</h2>
+  <p>Since I can't show the client's data, I rebuilt the workflow in n8n with made-up data. It keeps the same logic: multichannel intake, AI extraction, matching against the ERP and the price list, and exceptions routed to each owner.</p>
+  <figure>
+    <a href="/ia-conciliacion/flujo-n8n.jpg"><img src="/ia-conciliacion/flujo-n8n.jpg" width="2400" height="670" alt="n8n canvas with the executed workflow: trigger, settings, unified inbox, Claude or simulated extraction, Sage and Excel price list lookup, reconciliation with exception rules, a split between ready for Sage and the review queue, and the batch summary."></a>
+    <figcaption>The executed workflow in n8n (labels in Spanish). Click to enlarge.</figcaption>
+  </figure>
+
+  <h3>What happens to the 14 test documents</h3>
+  <div class="scroll">
+  <table>
+    <thead><tr><th>Outcome</th><th>Owner</th><th class="num">Documents</th><th>Example</th></tr></thead>
+    <tbody>
+      <tr><td>Reconciled with no one involved</td><td>None</td><td class="num">8</td><td>Includes an invoice €0.03 off, accepted by the rounding tolerance</td></tr>
+      <tr><td>Quantity differs from Sage</td><td>Warehouse</td><td class="num">2</td><td>A partial delivery: 10 units invoiced out of 12 ordered</td></tr>
+      <tr><td>Price outside the price list</td><td>Sales</td><td class="num">1</td><td>€9.20 a bottle against a list price of €8.50 (+8.2%)</td></tr>
+      <tr><td>Duplicate invoice</td><td>Admin</td><td class="num">1</td><td>The same invoice sent again days later</td></tr>
+      <tr><td>Order not in Sage</td><td>Admin</td><td class="num">1</td><td>A WhatsApp order from a customer with no order on record</td></tr>
+      <tr><td>Uncertain reading</td><td>Admin</td><td class="num">1</td><td>A blurry photo of a handwritten note (confidence 0.55)</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="src">Simulation figures, not the client's. The example thresholds are: minimum reading confidence 0.80, a €0.05 tolerance on the total and a maximum price deviation of 2%.</p>
+</section>
+
+<section aria-labelledby="pruebalo">
+  <h2 id="pruebalo">Try it yourself</h2>
+  <p>The workflow is a file you can import into any n8n instance. In simulated mode it needs no keys and costs nothing.</p>
+  <a class="btn" href="/ia-conciliacion/conciliacion-ia-simulacion.json" download>Download the workflow (JSON)</a>
+  <ol class="steps">
+    <li>In n8n, create a new workflow and choose <em>Import from File</em> in the top-right menu.</li>
+    <li>Click <em>Execute</em> and open the nodes to see what goes in and out of each step.</li>
+    <li>To have Claude do the extraction for real, set <code>modo</code> to <code>claude</code> in <em>Configuración</em> and create a <em>Header Auth</em> credential named <code>x-api-key</code> with your Anthropic key.</li>
+  </ol>
+  <p class="src">Running n8n on your own computer needs Node.js 24 or later (<code>npx n8n</code>). Tools in the real project: n8n, Claude and Apify.</p>
+</section>
+
+<div class="end">
+  <p class="big">Let's talk.</p>
+  <p class="end-sub">If your team reconciles something by hand every week, I'd like to hear about it.</p>
+  <ul>
+    <li><a href="mailto:msepulvedac1@gmail.com">msepulvedac1@gmail.com</a></li>
+    <li><a href="tel:+34624486698">+34 624 486 698</a></li>
+    <li><a href="https://www.linkedin.com/in/sepulveda-michael">LinkedIn</a></li>
+    <li><a href="/">Full profile</a></li>
+  </ul>
+</div>
+
+</main>
+</div>
+</body>
+</html>
